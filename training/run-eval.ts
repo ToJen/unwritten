@@ -70,7 +70,7 @@ async function runCase(c: (typeof cases)[number]) {
 
 const results: Awaited<ReturnType<typeof runCase>>[] = [];
 const queue = [...cases];
-await Promise.all(Array.from({ length: which === 'fallback' ? 1 : 4 }, async () => {
+await Promise.all(Array.from({ length: which === 'llm' ? 4 : 1 }, async () => {
   while (queue.length) {
     const c = queue.shift()!;
     const r = await runCase(c);
