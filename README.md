@@ -27,7 +27,7 @@ Without an API key the game is fully playable on the deterministic fallback game
 
 ```
 src/                     React + TypeScript + Tailwind client (no hidden story data)
-  screens/               Title, Game, Ending — adapted from the Magic Patterns export
+  screens/               Title, Game, Ending — Direction B "Graphic Novel Thriller" (Magic Patterns frames)
   components/            Casebook drawer, Inspector, Grain, Wordmark, WritingLoader
   hooks/useGame.ts       session lifecycle, duplicate-submit guard, localStorage resume
   game/schemas.ts        Zod contract for game-master decisions (shared)
@@ -80,7 +80,8 @@ measure; it shows coverage of the scripted intents, not generalisation. The Adap
 ## Sponsors
 
 See [docs/sponsor-usage.md](docs/sponsor-usage.md) for exactly what each platform produced. In short: **Figma Weave**
-generated all 17 images in the game; **Magic Patterns** generated the interface, exported as React and adapted here;
+generated every image in the game (graphic-novel style, one shared key-art reference); **Magic Patterns** explored three visual
+directions and set the comic-panel system the UI is built on;
 **Adaption** generated the 1,000-row game-master training dataset (AutoScientist training pending).
 
 ## Known limitations
@@ -89,4 +90,4 @@ generated all 17 images in the game; **Magic Patterns** generated the interface,
 - The fallback game master recognises keywords, not language; unusual actions get a generic "minutes lost" outcome.
 - Sessions live in a local JSON file — fine for a demo, not for multiple servers.
 - No runtime image generation: the visual resolver picks from local Weave assets by location, clue and character.
-- No opening video: Weave's video models are locked on the free plan; the title screen uses CSS rain/lightning over a Weave still.
+- No opening video: Weave's video models are locked on the free plan; the title screen animates the Weave key art with CSS.

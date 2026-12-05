@@ -7,7 +7,7 @@ players do? We built **Unwritten**. Figma Weave created the cinematic world, Mag
 the game master's specialised intelligence, and a game engine makes sure every decision has real, consistent consequences.
 
 ## Live steps
-1. `npm run dev`, open http://localhost:5180 (desktop, full screen). Title screen: rain, lightning, Weave exterior.
+1. `npm run dev`, open http://localhost:5180 (desktop, full screen). Title screen: Weave graphic-novel key art with storm flashes.
 2. **Begin.** Read the opening: the receptionist says no one checked in; Nora's coat hangs behind the desk; clock at 11:47.
 3. **Wow moment: ask the room for an action nobody wrote.** Good ones (the first three were verified against the live model during build):
    - *"Compare the coat on the hook with the photo of Nora on my phone, then check the pockets."* → finds the Room 204 key.
@@ -43,4 +43,4 @@ friend → 4. Go down to the archive with Arthur and find ledger 1987-B → 5. F
   rows (Qwen3.5-4B, LoRA, quoted at 10 credits) was refused by Adaption until the dataset finishes; nothing was charged. **No fine-tuned model is used in the game.**
 
 ## Actual asset status
-- 17 Weave images in use. No Weave video (paid feature on this account). No runtime image generation.
+- 18 Weave images in use (graphic-novel style, generated against one key-art reference). No Weave video (paid feature on this account). No runtime image generation.

@@ -4,9 +4,9 @@ import type { Game } from '../hooks/useGame';
 
 /** Ending splash — Direction B. One treatment per outcome. */
 const TREATMENT = {
-  truth_revealed: { stamp: 'Case closed', stampColor: 'text-blood', bg: 'bg-ink', img: '', title: 'text-bone', accent: 'bg-blood' },
-  partial_truth: { stamp: 'Unresolved', stampColor: 'text-blood', bg: 'bg-ink', img: 'grayscale contrast-125', title: 'text-bone', accent: 'bg-bone' },
-  last_guest: { stamp: 'Case gone cold', stampColor: 'text-bone', bg: 'bg-blood', img: 'grayscale contrast-150 mix-blend-multiply', title: 'text-ink', accent: 'bg-ink' },
+  truth_revealed: { stamp: 'Case closed', stampColor: 'text-blood bg-bone', bg: 'bg-ink', img: '', title: 'text-bone', accent: 'bg-blood' },
+  partial_truth: { stamp: 'Unresolved', stampColor: 'text-ink bg-bone', bg: 'bg-ink', img: 'grayscale contrast-125', title: 'text-bone', accent: 'bg-bone' },
+  last_guest: { stamp: 'Case gone cold', stampColor: 'text-blood bg-bone', bg: 'bg-blood', img: 'grayscale contrast-150 mix-blend-multiply', title: 'text-bone', accent: 'bg-ink' },
 } as const;
 
 export function EndingScreen({ game }: { game: Game }) {
@@ -31,7 +31,7 @@ export function EndingScreen({ game }: { game: Game }) {
           {t.stamp}
         </span>
         <div className="absolute bottom-6 left-5 right-5 sm:bottom-10 sm:left-8">
-          <h1 className={`display ink-wipe text-[64px] sm:text-[120px] xl:text-[150px] ${t.title}`} data-testid="ending-title">
+          <h1 className={`display ink-wipe text-[64px] [text-shadow:6px_6px_0_#0b0b0c] sm:text-[120px] xl:text-[150px] ${t.title}`} data-testid="ending-title">
             {e.title}
           </h1>
           <p className="mt-5 max-w-[640px] border-2 border-ink bg-bone px-4 py-3 text-[15px] leading-snug font-medium shadow-[5px_5px_0_#0b0b0c] sm:text-[16px]">

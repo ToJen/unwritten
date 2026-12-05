@@ -2,33 +2,39 @@
 
 ## Figma Weave — the cinematic world
 
-- **Tool:** Weave → Generate, model **Nano Banana 2.1**, 16:9, 1K. 17 images × 7 credits (1,650 → ~1,531 credits).
-- **Shared art direction** appended to every prompt: photorealistic psychological thriller, isolated Art Deco hotel at night in
-  a severe storm, charcoal / muted amber / dark wood / tungsten / cold blue moonlight, film grain, 35mm, no text.
-- **Every image in the game is from Weave.** Exported from the Weave tab and converted to JPEG (≤1600 px, 2.2 MB total):
+**Round 2 (visual overhaul, in use now).** Weave → Generate, **Nano Banana 2.1**, 16:9, 1K.
+1. *Style tests* (4 images): the same key-art and lobby prompts rendered as Direction A "Neon Noir" and Direction B
+   "Graphic Novel Thriller". The graphic-novel key art had by far the strongest identity, so B was selected.
+2. That key art was uploaded back into Weave as a **reference image** and every further prompt was told to match its style
+   and character designs (ink black, bone paper, blood red; halftone; hatching). 17 images were generated against it.
+3. Credits: 21 images × 7 = 147 credits (on top of round 1's 119).
 
 | File | Used for |
 |---|---|
-| `locations/exterior.jpg` | Title screen |
-| `locations/lobby.jpg`, `corridor.jpg`, `room-204.jpg`, `archive.jpg`, `entrance.jpg`, `service-passage.jpg` | Location scenes |
-| `characters/evelyn.jpg`, `marcus.jpg`, `arthur.jpg` | Character scenes + casebook portraits (Reception Desk uses Evelyn's shot) |
-| `clues/coat-key.jpg`, `clock.jpg`, `ledger.jpg`, `briefcase.jpg` | Close-ups when a clue is discovered; casebook thumbnails |
-| `endings/truth-revealed.jpg`, `partial-truth.jpg`, `last-guest.jpg` | Ending screens |
+| `art/keyart.jpg` | Title screen key art (Evelyn, Marcus, Arthur, the Vesper, the 11:47 clock) |
+| `locations/lobby.jpg`, `corridor.jpg`, `room-204.jpg`, `archive.jpg`, `service-passage.jpg`, `entrance.jpg` | Main scene panel per location (lobby art also serves Reception) |
+| `characters/evelyn.jpg`, `marcus.jpg`, `arthur.jpg` | Character panel (duotoned on red) and casebook mugshots |
+| `clues/coat.jpg`, `coat-key.jpg`, `clock.jpg`, `ledger.jpg`, `briefcase.jpg` | Evidence panel and evidence board |
+| `endings/truth-revealed.jpg`, `partial-truth.jpg`, `last-guest.jpg` | Ending splash panels (each with its own treatment) |
 
-- **Not done:** an opening video. Weave's video models require a paid plan on this account; the title screen animates the Weave
-  exterior still with CSS (slow drift, rain, lightning flicker) instead. No runtime generation: Weave exposed no API we could use.
+Round 1 (photoreal, 17 images) was replaced by these; it remains in git history (tag `pre-visual-overhaul`).
+**Not done:** video (Weave video models are locked on the free plan); no runtime generation.
 
-## Magic Patterns — the interface
+## Magic Patterns — the visual system
 
-- Prompted a new project ("Cinematic Interactive Mystery Game") with the full UI brief. It produced 11 frames: title (with/without
-  save, starting), gameplay scene (choosing / writing / success / failure), casebook (clues, inventory, people, history) and
-  ending (success / failure).
-- **Exported** via Export → Project → Download .zip (React + Tailwind + framer-motion). Raw export kept in
-  `design/magic-patterns-export/`.
-- **Integrated, not copied blindly:** the theme tokens (`src/index.css`), `Grain`, `Wordmark`, `WritingLoader` were taken
-  verbatim; `TitleScreen`, `GameScreen`, `Casebook` and `EndingScreen` are adapted from its frames, with the mock story data
-  replaced by live server state (choices, custom actions, trust bars, clues, facts, history, endings, replay, resume).
-- Magic Patterns used placeholder content from its own invented story ("The Drowned Bell"); that content was discarded.
+**Round 2 (visual overhaul).** In the existing project, a new page **"Directions"** was prompted to explore three directions,
+each with a Gameplay and a Title frame: **A · Neon Noir**, **B · Graphic Novel Thriller**, **C · Contemporary Cinematic**.
+A follow-up selected B, attached the Weave key art, and requested the full system (title, gameplay, discovery, writing/loading,
+casebook, history, three endings).
+
+How it was used, honestly:
+- The implementation follows Magic Patterns' **B · Gameplay** and **B · Title** frames: paper page with turn tally, large scene
+  panel with caption boxes and speech bubble, evidence panel with "clue found" label, red character panel with trust starburst,
+  stamped outcome, huge title, choices as ink slabs, dashed free-text field; title as a key-art panel plus a menu column of slabs.
+- Those two frames were read from the Magic Patterns canvas (its zip export would not download while its agent was still
+  generating), so the React code for round 2 was **written by hand to match them**, not pasted from an export. Non-functional
+  menu items in the MP title ("Case files", "Settings") were left out.
+- Round 1's export (React + Tailwind) is still in `design/magic-patterns-export/`.
 
 ## Adaption — the game-master intelligence
 

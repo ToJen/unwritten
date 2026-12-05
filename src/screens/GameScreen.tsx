@@ -121,9 +121,9 @@ export function GameScreen({ game }: { game: Game }) {
       {/* Panel grid */}
       <section className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,30%)]">
         {/* Scene panel */}
-        <div className="relative min-h-[46vh] overflow-hidden border-[3px] border-ink bg-ink lg:min-h-0" data-testid="scene-panel">
-          <div key={view.location.asset} className="ink-wipe absolute inset-0">
-            <img src={view.location.asset} alt="" className="drift h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).src = '/assets/locations/lobby.jpg')} />
+        <div className="relative min-h-[34vh] overflow-hidden border-[3px] border-ink bg-ink sm:min-h-[46vh] lg:min-h-0" data-testid="scene-panel">
+          <div key={view.location.asset ?? s.scene.asset} className="ink-wipe absolute inset-0">
+            <img src={view.location.asset ?? s.scene.asset} alt="" className="drift h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).src = '/assets/locations/lobby.jpg')} />
           </div>
           <div className="pointer-events-none absolute inset-0 halftone opacity-40 mix-blend-multiply" />
 
@@ -133,16 +133,16 @@ export function GameScreen({ game }: { game: Game }) {
 
           {!writing && (
             <>
-              <div key={`a-${s.version}`} className="ink-wipe absolute top-14 left-3 max-w-[min(440px,58%)] border-2 border-ink bg-bone px-3.5 py-2.5 text-[15px] leading-snug font-medium text-ink shadow-[4px_4px_0_#0b0b0c] sm:text-[16px]" data-testid="narrative">
+              <div key={`a-${s.version}`} className="ink-wipe absolute top-14 left-3 hidden sm:block max-w-[min(440px,58%)] border-2 border-ink bg-bone px-3.5 py-2.5 text-[15px] leading-snug font-medium text-ink shadow-[4px_4px_0_#0b0b0c] sm:text-[16px]" data-testid="narrative">
                 {speech.a}
               </div>
               {speech.b && (
-                <div key={`b-${s.version}`} className="ink-wipe absolute right-3 bottom-3 max-w-[min(420px,55%)] border-2 border-bone bg-ink px-3.5 py-2.5 text-[15px] leading-snug font-medium text-bone shadow-[4px_4px_0_#e3170a] [animation-delay:.25s] sm:text-[16px]">
+                <div key={`b-${s.version}`} className="ink-wipe absolute right-3 bottom-3 hidden sm:block max-w-[min(420px,55%)] border-2 border-bone bg-ink px-3.5 py-2.5 text-[15px] leading-snug font-medium text-bone shadow-[4px_4px_0_#e3170a] [animation-delay:.25s] sm:text-[16px]">
                   {speech.b}
                 </div>
               )}
               {speech.quote && (
-                <div key={`q-${s.version}`} className="stamp-in absolute bottom-24 left-[12%] max-w-[320px] rounded-[50%] border-[3px] border-ink bg-bone px-7 py-4 text-center text-ink [transform:rotate(0)] sm:bottom-20" style={{ animationDelay: '.45s' }}>
+                <div key={`q-${s.version}`} className="stamp-in absolute bottom-24 hidden sm:block left-[12%] max-w-[320px] rounded-[50%] border-[3px] border-ink bg-bone px-7 py-4 text-center text-ink [transform:rotate(0)] sm:bottom-20" style={{ animationDelay: '.45s' }}>
                   {focus && <p className="tag text-[10px] text-blood">{focus.name}</p>}
                   <p className="text-[16px] font-bold leading-tight">“{speech.quote}”</p>
                   <span className="absolute -bottom-4 left-10 h-0 w-0 border-t-[18px] border-r-[12px] border-l-[4px] border-t-ink border-r-transparent border-l-transparent" />
@@ -161,11 +161,19 @@ export function GameScreen({ game }: { game: Game }) {
           )}
         </div>
 
+        {!writing && (
+          <div className="space-y-2 sm:hidden">
+            <p className="border-2 border-ink bg-bone px-3 py-2 text-[15px] leading-snug font-medium shadow-[4px_4px_0_#0b0b0c]">{speech.a}</p>
+            {speech.quote && <p className="border-2 border-ink bg-bone px-3 py-2 text-[15px] font-bold">{focus ? `${focus.name}: ` : ''}“{speech.quote}”</p>}
+            {speech.b && <p className="border-2 border-bone bg-ink px-3 py-2 text-[15px] leading-snug font-medium text-bone">{speech.b}</p>}
+          </div>
+        )}
+
         {/* Right column: evidence + character */}
         <div className="grid min-h-0 grid-cols-2 gap-4 lg:grid-cols-1 lg:grid-rows-2">
           <div className="relative min-h-[200px] overflow-hidden border-[3px] border-ink bg-bone" data-testid="evidence-panel">
             {shownClue?.asset ? (
-              <img key={shownClue.id} src={shownClue.asset} alt="" className="ink-wipe absolute inset-0 h-full w-full object-cover" />
+              <img key={`img-${shownClue.id}`} src={shownClue.asset} alt="" className="ink-wipe absolute inset-0 h-full w-full object-cover" />
             ) : (
               <div className="absolute inset-0 halftone" />
             )}
@@ -173,7 +181,7 @@ export function GameScreen({ game }: { game: Game }) {
               {shownClue ? shownClue.description : view.scenario.objective}
             </p>
             {newClue ? (
-              <div key={newClue.id} className="stamp-in absolute right-3 bottom-4 border-[3px] border-ink bg-blood px-3 py-1.5 text-bone shadow-[4px_4px_0_#0b0b0c]" style={{ animationDelay: '.35s' }} data-testid="clue-found">
+              <div key={`stamp-${newClue.id}`} className="stamp-in absolute right-3 bottom-4 border-[3px] border-ink bg-blood px-3 py-1.5 text-bone shadow-[4px_4px_0_#0b0b0c]" style={{ animationDelay: '.35s' }} data-testid="clue-found">
                 <p className="tag text-[10px]">Evidence found</p>
                 <p className="font-display text-[18px] uppercase leading-none">{newClue.name}</p>
               </div>
@@ -217,7 +225,7 @@ export function GameScreen({ game }: { game: Game }) {
               {outcome.label}
             </span>
           )}
-          <h1 key={s.scene.title} className="display ink-wipe mt-4 text-[44px] sm:text-[64px] xl:text-[76px]" data-testid="scene-title">
+          <h1 key={s.scene.title} className={`display ink-wipe mt-4 [text-wrap:balance] ${s.scene.title.length > 22 ? 'text-[36px] sm:text-[48px] xl:text-[56px]' : 'text-[44px] sm:text-[64px] xl:text-[76px]'}`} data-testid="scene-title">
             {s.scene.title}
           </h1>
           {otherChanges.length > 0 && !writing && (
