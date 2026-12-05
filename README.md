@@ -4,9 +4,9 @@
 
 ### ▶ Demo video (2:33, with sound)
 
-[![Watch the demo: a full playthrough of The Last Guest](docs/demo/poster.jpg)](docs/demo/unwritten-demo.mp4)
+[![Watch the demo: a full playthrough of The Last Guest](docs/demo/poster.jpg)](https://youtu.be/KiQLH8EEtdE)
 
-**[Watch the demo video (MP4, 2:33)](docs/demo/unwritten-demo.mp4)**: a real, unedited playthrough with the live Claude game master. It shows a typed free-form move finding evidence, an impossible move being refused, the casebook, trust changes, finding Nora, and the *Partial Truth* ending, with the game's own sound and narration.
+**[Watch the demo on YouTube (2:33)](https://youtu.be/KiQLH8EEtdE)**: a real, unedited playthrough with the live Claude game master. It shows a typed free-form move finding evidence, an impossible move being refused, the casebook, trust changes, finding Nora, and the *Partial Truth* ending, with the game's own sound and narration.
 
 | | |
 |---|---|

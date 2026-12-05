@@ -26,3 +26,7 @@ dist-ssr
 .env
 data/
 *.local
+
+# demo video (hosted on YouTube)
+*.mp4
+*.mov
