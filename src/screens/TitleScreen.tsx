@@ -1,81 +1,87 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { Grain } from '../components/Grain';
+import { useEffect, useRef } from 'react';
 import { Wordmark } from '../components/Wordmark';
 import type { Game } from '../hooks/useGame';
 
-/** Adapted from the Magic Patterns "Title" frame; wired to real session state. */
+/** Title screen — Direction B, from the Magic Patterns "B · Title" frame, with Weave key art. */
 export function TitleScreen({ game }: { game: Game }) {
-  const reduce = useReducedMotion();
   const save = game.saved?.view;
-  const hasSave = !!save;
-  const saveLabel = !save
-    ? 'No story in progress'
-    : save.state.status === 'ended'
-      ? `Ended: ${save.state.ending?.title}`
-      : `Turn ${save.state.turn + 1} of ${save.state.maxTurns}`;
-  const rise = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, ease: [0.23, 1, 0.32, 1] as const } };
+  const hasSave = !!save && save.state.status === 'playing';
+  const ended = !!save && save.state.status === 'ended';
+  const firstBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => firstBtn.current?.focus(), []);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const btns = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+    btns[(i + (e.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length]?.focus();
+    e.preventDefault();
+  };
 
   return (
-    <main className="relative isolate flex min-h-screen w-full flex-col overflow-hidden bg-ink text-ivory">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <img src="/assets/locations/exterior.jpg" alt="" className="kenburns h-full w-full object-cover object-[65%_center]" />
-      </div>
-      <div className="rain pointer-events-none absolute inset-0 -z-10 opacity-60" />
-      <div className="lightning pointer-events-none absolute inset-0 -z-10" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b0a09_0%,rgba(11,10,9,0.86)_34%,rgba(11,10,9,0.2)_70%,rgba(11,10,9,0.5)_100%)]" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0b0a09_0%,rgba(11,10,9,0)_45%)]" />
-      <Grain />
+    <main className="paper grid min-h-screen w-full grid-cols-1 gap-4 p-3 text-ink sm:p-5 lg:h-screen lg:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Key art panel */}
+      <section className="relative min-h-[70vh] overflow-hidden border-[3px] border-ink bg-ink lg:min-h-0">
+        <img src="/assets/art/keyart.jpg" alt="Evelyn, Marcus and Arthur before the Vesper Hotel in a storm" className="drift absolute inset-0 h-full w-full object-cover object-[70%_center]" />
+        <div className="flash pointer-events-none absolute inset-0" />
+        <div className="absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-ink via-ink/85 to-transparent" />
+        <div className="absolute top-0 inset-x-0 flex items-center justify-between border-b-[3px] border-ink bg-bone px-4 py-2.5">
+          <Wordmark />
+          <p className="tag text-right text-[11px] leading-tight">Case no. 01<br />A mystery in five turns</p>
+        </div>
+        <div className="absolute bottom-6 left-5 sm:bottom-10 sm:left-8">
+          <h1 className="display ink-wipe text-[72px] text-bone sm:text-[124px] xl:text-[150px]">
+            The<br />Last<br /><span className="text-blood">Guest</span>
+          </h1>
+          <p className="mt-5 max-w-[380px] border-2 border-ink bg-bone px-3.5 py-2.5 text-[14px] leading-snug font-medium shadow-[4px_4px_0_#e3170a]">
+            A storm seals the Vesper Hotel. Your friend Nora checked in tonight. By midnight, no one remembers her. Five turns to find her.
+          </p>
+        </div>
+      </section>
 
-      <header className="relative z-10 flex items-center justify-between px-6 pt-6 sm:px-12 sm:pt-10">
-        <Wordmark />
-        <span className="label-sc hidden text-[13px] text-ivory-faint sm:block">every choice creates a new reality</span>
-      </header>
-
-      <section className="relative z-10 mt-auto flex max-w-[680px] flex-col px-6 pb-10 sm:px-12 sm:pb-16 lg:pb-20">
-        <motion.p {...rise(0.1)} className="label-sc text-[14px] text-amber">
-          a story in five turns
-        </motion.p>
-        <motion.h1 {...rise(0.2)} className="mt-3 font-display text-[56px] leading-[0.95] font-medium tracking-[-0.01em] sm:text-[84px] lg:text-[104px]">
-          The Last Guest
-        </motion.h1>
-        <motion.p {...rise(0.35)} className="mt-6 max-w-[54ch] text-[15px] leading-[1.75] text-ivory-dim sm:text-[16px]">
-          Your friend Nora stopped answering tonight. Her last message placed her at the Vesper, an isolated hotel above the sea. You arrive shortly before
-          midnight, in the worst storm in years. The receptionist insists that nobody checked in. But behind the desk hangs Nora's coat — and the clock has
-          stopped at 11:47.
-        </motion.p>
-
-        <motion.div {...rise(0.5)} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-stretch">
+      {/* Menu column */}
+      <nav className="flex flex-col gap-3" onKeyDown={onKey} aria-label="Main menu">
+        <button
+          ref={firstBtn}
+          type="button"
+          onClick={hasSave ? game.resume : () => !game.busy && game.begin()}
+          disabled={game.busy}
+          data-testid={hasSave ? 'continue' : 'begin'}
+          className="group relative flex min-h-[150px] flex-1 flex-col justify-end border-[3px] border-ink bg-blood p-4 text-left text-bone shadow-[6px_6px_0_#0b0b0c] outline-none transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ink disabled:cursor-wait"
+        >
+          <span className="tag text-[11px]">{hasSave ? `Turn ${save!.state.turn + 1} · ${save!.location.name}` : 'New case'}</span>
+          <span className="display text-[46px]">{game.busy ? 'Opening…' : hasSave ? 'Continue' : 'Play'}</span>
+        </button>
+        {hasSave && (
           <button
             type="button"
             onClick={() => !game.busy && game.begin()}
             disabled={game.busy}
             data-testid="begin"
-            className="group relative flex h-14 min-w-[200px] items-center justify-center overflow-hidden bg-ivory px-8 font-sc text-[15px] font-semibold tracking-[0.24em] whitespace-nowrap text-ink transition-[background-color,opacity] duration-150 ease-out hover:bg-[#f6efe1] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-amber disabled:cursor-wait"
+            className="flex min-h-[110px] flex-col justify-end border-[3px] border-ink bg-bone p-4 text-left outline-none transition-[transform,background-color,color] hover:-translate-y-1 hover:bg-ink hover:text-bone focus-visible:bg-ink focus-visible:text-bone"
           >
-            {game.busy ? 'Opening the story…' : hasSave ? 'Begin anew' : 'Begin'}
-            {game.busy && (
-              <span className="absolute inset-x-0 bottom-0 h-px overflow-hidden bg-ink/15">
-                <span className="animate-writing block h-full w-1/3 bg-ink" />
-              </span>
-            )}
+            <span className="tag text-[11px] text-smoke">Abandon turn {save!.state.turn + 1}</span>
+            <span className="display text-[30px]">New story</span>
           </button>
+        )}
+        {ended && (
           <button
             type="button"
             onClick={game.resume}
-            disabled={!hasSave || game.busy}
             data-testid="continue"
-            className="flex h-14 min-w-[200px] flex-col items-center justify-center border border-hair-strong px-8 whitespace-nowrap text-ivory transition-[border-color,background-color] duration-150 ease-out enabled:hover:border-ivory/60 enabled:hover:bg-ivory/5 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-amber disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[110px] flex-col justify-end border-[3px] border-ink bg-bone p-4 text-left outline-none transition-[transform,background-color,color] hover:-translate-y-1 hover:bg-ink hover:text-bone focus-visible:bg-ink focus-visible:text-bone"
           >
-            <span className="font-sc text-[15px] font-semibold tracking-[0.24em]">Continue</span>
-            <span className="text-[11px] text-ivory-faint">{saveLabel}</span>
+            <span className="tag text-[11px] text-smoke">Last night ended</span>
+            <span className="display text-[30px]">{save!.state.ending?.title}</span>
           </button>
-        </motion.div>
-        {game.error && <p className="mt-4 text-[13px] text-burgundy-bright">{game.error}</p>}
-        <motion.p {...rise(0.7)} className="mt-8 text-[12px] text-ivory-faint">
-          Game master: {game.health ? game.health.default : 'connecting…'}
-        </motion.p>
-      </section>
+        )}
+        <div className="mt-auto border-[3px] border-ink bg-ink p-4 text-bone">
+          <p className="tag text-[10px] text-bone-2">Game master</p>
+          <p className="mt-1 font-mono text-[12px] leading-snug">{game.health ? game.health.default : 'connecting…'}</p>
+          {game.error && <p className="mt-2 text-[12px] text-blood">{game.error}</p>}
+          <p className="tag mt-3 text-[10px] text-bone-2">↵ select · ↑↓ move</p>
+        </div>
+      </nav>
     </main>
   );
 }

@@ -385,7 +385,7 @@ export function toPublicView(sc: Scenario, s: GameState): PublicView {
   return {
     state: s,
     scenario: { id: sc.id, title: sc.title, premise: sc.premise, objective: sc.objective, setting: sc.setting },
-    location: { id: loc.id, name: loc.name, description: loc.description },
+    location: { id: loc.id, name: loc.name, description: loc.description, asset: loc.asset },
     knownLocations: sc.locations
       .filter((l) => checkReq(l.known, s))
       .map((l) => ({ id: l.id, name: l.name, accessible: checkReq(l.access, s), current: l.id === s.location })),

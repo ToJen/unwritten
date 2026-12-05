@@ -1,36 +1,68 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, BookOpen, Terminal } from 'lucide-react';
-import { Grain } from '../components/Grain';
-import { Wordmark } from '../components/Wordmark';
-import { WritingLoader } from '../components/WritingLoader';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Terminal } from 'lucide-react';
+import { Wordmark, TurnTally } from '../components/Wordmark';
 import { Casebook, type Tab } from '../components/Casebook';
 import { Inspector } from '../components/Inspector';
 import type { Game } from '../hooks/useGame';
+import type { PublicView } from '../game/types';
 
-const EASE = [0.23, 1, 0.32, 1] as const;
+/** Gameplay screen — Direction B "Graphic Novel Thriller", from the Magic Patterns "B · Gameplay" frame. */
 
-const CATEGORY: Record<string, { tag: string; tone: 'good' | 'bad' | 'neutral' }> = {
-  clever: { tag: 'clever', tone: 'good' },
-  plausible: { tag: 'it worked', tone: 'good' },
-  risky: { tag: 'risky', tone: 'bad' },
-  ineffective: { tag: 'it cost you', tone: 'bad' },
-  impossible: { tag: 'impossible', tone: 'bad' },
+const OUTCOME: Record<string, { label: string; bad: boolean }> = {
+  clever: { label: 'Clever', bad: false },
+  plausible: { label: 'It worked', bad: false },
+  risky: { label: 'Risky', bad: true },
+  ineffective: { label: 'Wasted', bad: true },
+  impossible: { label: 'Impossible', bad: true },
 };
 
-/** Main gameplay screen, adapted from the Magic Patterns "Scene" frame and driven by server state. */
+const FIRST = (n: string) => n.split(' ')[0].toLowerCase();
+
+/** Who is "on panel" this turn: the first character named in the latest action/narrative, else by location. */
+function focusCharacter(view: PublicView) {
+  const s = view.state;
+  const last = s.history.at(-1);
+  const text = `${last?.action ?? ''} ${s.scene.description}`.toLowerCase();
+  let best: { c: PublicView['characters'][number]; i: number } | null = null;
+  for (const c of view.characters) {
+    const i = text.indexOf(FIRST(c.name));
+    if (i >= 0 && (!best || i < best.i)) best = { c, i };
+  }
+  if (best) return best.c;
+  const byLoc: Record<string, string> = { reception: 'evelyn', lobby: 'evelyn', archive: 'arthur', corridor: 'arthur', entrance: 'marcus' };
+  return view.characters.find((c) => c.id === byLoc[s.location]) ?? null;
+}
+
+/** Pull one line of quoted speech out of the narrative for the speech bubble. */
+function splitSpeech(text: string) {
+  const m = text.match(/[“"]([^”"]{6,140})[”"]/);
+  const quote = m?.[1] ?? null;
+  const rest = quote ? text.replace(m![0], '…').replace(/\s+…\s*/g, ' … ') : text;
+  const sentences = rest.match(/[^.!?…]+[.!?…]+["”]?\s*/g) ?? [rest];
+  const half = Math.ceil(sentences.length / 2);
+  return { quote, a: sentences.slice(0, half).join('').trim(), b: sentences.slice(half).join('').trim() };
+}
+
 export function GameScreen({ game }: { game: Game }) {
   const view = game.view!;
   const s = view.state;
-  const reduce = useReducedMotion();
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('clues');
+  const [tab, setTab] = useState<Tab>('evidence');
   const [inspector, setInspector] = useState(() => new URLSearchParams(location.search).has('inspector'));
   const last = s.history.at(-1);
   const writing = game.busy;
   const ended = s.status === 'ended';
-  const turnShown = Math.min(s.turn + 1, s.maxTurns);
+
+  const focus = focusCharacter(view);
+  const speech = useMemo(() => splitSpeech(s.scene.description), [s.scene.description]);
+  const newClueName = last?.changes.find((c) => c.startsWith('Clue: '))?.slice(6);
+  const newClue = newClueName ? view.clues.find((c) => c.name === newClueName) : undefined;
+  const shownClue = newClue ?? [...view.clues].reverse().find((c) => c.asset) ?? view.clues.at(-1);
+  const trustChange = focus ? last?.changes.find((c) => c.startsWith(focus.name) && c.includes('trust')) : undefined;
+  const trustDelta = trustChange ? Number(trustChange.split('trust ')[1]) : 0;
+  const outcome = last ? OUTCOME[last.valid ? last.category : 'impossible'] ?? OUTCOME.plausible : null;
+  const otherChanges = (last?.changes ?? []).filter((c) => c !== trustChange && !c.startsWith('Clue: '));
 
   const choose = (text: string, id?: string, type: 'suggested' | 'custom' = 'suggested') => {
     if (writing || ended) return;
@@ -42,225 +74,230 @@ export function GameScreen({ game }: { game: Game }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (e.key === '`') setInspector((v) => !v);
-      const n = Number(e.key);
-      const a = s.availableActions[n - 1];
-      if (n >= 1 && a) choose(a.label, a.id);
+      if (e.key.toLowerCase() === 'c') setOpen((o) => !o);
+      const a = s.availableActions[Number(e.key) - 1];
+      if (a) choose(a.label, a.id);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const cat = last ? CATEGORY[last.valid ? last.category : 'impossible'] ?? CATEGORY.plausible : null;
-
   return (
-    <main className="relative flex min-h-screen w-full bg-ink text-ivory">
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-8">
-          <button type="button" onClick={game.toTitle} className="hidden sm:inline" aria-label="Back to title">
+    <main className="paper flex min-h-screen w-full flex-col gap-4 p-3 text-ink sm:p-5 lg:h-screen lg:min-h-[760px]">
+      {/* Masthead */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-5">
+          <button type="button" onClick={game.toTitle} aria-label="Back to title" className="hover:-rotate-1 transition-transform">
             <Wordmark />
           </button>
-          <TurnTicks turn={s.turn} max={s.maxTurns} ended={ended} />
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setInspector((v) => !v)}
-              aria-label="Toggle game master inspector"
-              title="Game master inspector (`)"
-              className={`hidden h-10 w-10 items-center justify-center border transition-colors sm:flex ${inspector ? 'border-amber text-amber' : 'border-hair text-ivory-faint hover:text-ivory'}`}
-            >
-              <Terminal className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              data-testid="open-casebook"
-              onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
-              className="flex h-10 items-center gap-2.5 border border-hair-strong bg-ink/40 px-4 whitespace-nowrap text-ivory transition-[border-color,background-color] hover:border-ivory/50 hover:bg-ink/70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber"
-            >
-              <BookOpen className="h-4 w-4 text-amber" strokeWidth={1.5} />
-              <span className="label-sc text-[14px]">casebook</span>
-              <span className="font-display text-[15px] text-amber tabular-nums">{view.clues.length}</span>
-            </button>
-          </div>
-        </header>
+          <TurnTally turn={s.turn} max={s.maxTurns} ended={ended} />
+        </div>
+        <div className="flex items-stretch gap-2">
+          <button
+            type="button"
+            onClick={() => setInspector((v) => !v)}
+            aria-label="Toggle game master inspector"
+            title="Game master inspector (`)"
+            className={`hidden w-10 items-center justify-center border-[3px] border-ink sm:flex ${inspector ? 'bg-ink text-bone' : 'bg-bone hover:bg-bone-2'}`}
+          >
+            <Terminal className="h-4 w-4" strokeWidth={2.5} />
+          </button>
+          <button
+            type="button"
+            data-testid="open-casebook"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className="flex items-center gap-3 border-[3px] border-ink bg-bone px-3 py-1.5 shadow-[4px_4px_0_#0b0b0c] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+          >
+            <BookOpen className="h-4 w-4" strokeWidth={2.5} />
+            <span className="font-display text-[15px] uppercase">Casebook</span>
+            <span className="tag text-[11px]"><b className="text-blood">{view.clues.length}</b> clues</span>
+            <span className="tag hidden text-[11px] sm:inline"><b className="text-blood">{view.items.length}</b> items</span>
+            <span className="tag hidden text-[11px] sm:inline"><b className="text-blood">{view.facts.length}</b> facts</span>
+          </button>
+        </div>
+      </header>
 
-        {/* Scene image */}
-        <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[21/9] lg:max-h-[52vh]">
-          <AnimatePresence initial={false}>
-            <motion.div
-              key={s.scene.asset}
-              className="absolute inset-0 -z-10 overflow-hidden"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.1, ease: EASE }}
-            >
-              <img src={s.scene.asset} alt="" className="kenburns h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).src = '/assets/locations/lobby.jpg')} />
-            </motion.div>
-          </AnimatePresence>
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(11,10,9,0)_40%,rgba(11,10,9,0.75)_100%)]" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0b0a09_0%,rgba(11,10,9,0.55)_30%,rgba(11,10,9,0)_60%,rgba(11,10,9,0.6)_100%)]" />
-          {writing && <div className="absolute inset-0 -z-10 bg-ink/40 transition-opacity" />}
-          <Grain />
-          <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[760px] px-5 pb-6 sm:px-10 sm:pb-10">
-            <p className="label-sc text-[14px] text-amber" data-testid="location">{view.location.name}</p>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.h1
-                key={s.scene.title}
-                initial={reduce ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="mt-2 font-display text-[40px] leading-[1] font-medium sm:text-[60px]"
-                data-testid="scene-title"
-              >
-                {s.scene.title}
-              </motion.h1>
-            </AnimatePresence>
+      {/* Panel grid */}
+      <section className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,30%)]">
+        {/* Scene panel */}
+        <div className="relative min-h-[46vh] overflow-hidden border-[3px] border-ink bg-ink lg:min-h-0" data-testid="scene-panel">
+          <div key={view.location.asset} className="ink-wipe absolute inset-0">
+            <img src={view.location.asset} alt="" className="drift h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).src = '/assets/locations/lobby.jpg')} />
           </div>
+          <div className="pointer-events-none absolute inset-0 halftone opacity-40 mix-blend-multiply" />
+
+          <p className="absolute top-3 left-3 border-2 border-ink bg-bone px-2.5 py-1 tag text-[11px] text-ink shadow-[3px_3px_0_#0b0b0c]" data-testid="location">
+            {view.location.name}. The Vesper Hotel.
+          </p>
+
+          {!writing && (
+            <>
+              <div key={`a-${s.version}`} className="ink-wipe absolute top-14 left-3 max-w-[min(440px,58%)] border-2 border-ink bg-bone px-3.5 py-2.5 text-[15px] leading-snug font-medium text-ink shadow-[4px_4px_0_#0b0b0c] sm:text-[16px]" data-testid="narrative">
+                {speech.a}
+              </div>
+              {speech.b && (
+                <div key={`b-${s.version}`} className="ink-wipe absolute right-3 bottom-3 max-w-[min(420px,55%)] border-2 border-bone bg-ink px-3.5 py-2.5 text-[15px] leading-snug font-medium text-bone shadow-[4px_4px_0_#e3170a] [animation-delay:.25s] sm:text-[16px]">
+                  {speech.b}
+                </div>
+              )}
+              {speech.quote && (
+                <div key={`q-${s.version}`} className="stamp-in absolute bottom-24 left-[12%] max-w-[320px] rounded-[50%] border-[3px] border-ink bg-bone px-7 py-4 text-center text-ink [transform:rotate(0)] sm:bottom-20" style={{ animationDelay: '.45s' }}>
+                  {focus && <p className="tag text-[10px] text-blood">{focus.name}</p>}
+                  <p className="text-[16px] font-bold leading-tight">“{speech.quote}”</p>
+                  <span className="absolute -bottom-4 left-10 h-0 w-0 border-t-[18px] border-r-[12px] border-l-[4px] border-t-ink border-r-transparent border-l-transparent" />
+                </div>
+              )}
+            </>
+          )}
+
+          {writing && (
+            <div className="writing-sweep absolute inset-0 flex flex-col items-start justify-end bg-ink/70 p-6" role="status" aria-live="polite">
+              <p className="tag text-blood">The game master is weighing your move</p>
+              <p className="display mt-2 text-[44px] text-bone sm:text-[72px]">
+                The story is<br />being written<span className="caret text-blood">_</span>
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* Reading column */}
-        <section className="relative z-10 mx-auto w-full max-w-[760px] px-5 pb-16 sm:px-10">
-          <AnimatePresence mode="wait" initial={false}>
-            {writing ? (
-              <motion.div key="writing" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                <ChosenEcho text={game.pendingAction ?? ''} />
-                <WritingLoader className="mt-10" />
-                <p className="mt-4 text-[12px] text-ivory-faint">The game master is weighing your action against the world.</p>
-              </motion.div>
+        {/* Right column: evidence + character */}
+        <div className="grid min-h-0 grid-cols-2 gap-4 lg:grid-cols-1 lg:grid-rows-2">
+          <div className="relative min-h-[200px] overflow-hidden border-[3px] border-ink bg-bone" data-testid="evidence-panel">
+            {shownClue?.asset ? (
+              <img key={shownClue.id} src={shownClue.asset} alt="" className="ink-wipe absolute inset-0 h-full w-full object-cover" />
             ) : (
-              <motion.div key={`turn-${s.turn}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-                {last && <ChosenEcho text={last.action} />}
-                <div className={last ? `mt-6 border-l-2 pl-5 sm:pl-6 ${cat?.tone === 'bad' ? 'border-burgundy-bright' : 'border-amber'}` : ''}>
-                  {last && cat && (
-                    <p className={`label-sc text-[14px] ${cat.tone === 'bad' ? 'text-burgundy-bright' : 'text-amber'}`} data-testid="outcome-tag">
-                      {cat.tag}
-                    </p>
-                  )}
-                  <p className="mt-2 font-display text-[21px] leading-[1.55] text-ivory sm:text-[23px]" data-testid="narrative">
-                    {s.scene.description}
-                  </p>
-                  {last && last.changes.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1" data-testid="changes">
-                      {last.changes.map((c) => (
-                        <li key={c} className={`text-[12px] ${/trust -/.test(c) || /removed/i.test(c) ? 'text-burgundy-bright' : 'text-ivory-faint'}`}>
-                          {c.replace('trust +', 'trust ▲ ').replace('trust -', 'trust ▼ ')}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              <div className="absolute inset-0 halftone" />
+            )}
+            <p className="absolute top-3 left-3 max-w-[75%] border-2 border-ink bg-bone px-2.5 py-1 text-[13px] leading-snug font-medium shadow-[3px_3px_0_#0b0b0c]">
+              {shownClue ? shownClue.description : view.scenario.objective}
+            </p>
+            {newClue ? (
+              <div key={newClue.id} className="stamp-in absolute right-3 bottom-4 border-[3px] border-ink bg-blood px-3 py-1.5 text-bone shadow-[4px_4px_0_#0b0b0c]" style={{ animationDelay: '.35s' }} data-testid="clue-found">
+                <p className="tag text-[10px]">Evidence found</p>
+                <p className="font-display text-[18px] uppercase leading-none">{newClue.name}</p>
+              </div>
+            ) : (
+              shownClue && <p className="absolute right-3 bottom-3 bg-ink px-2 py-1 tag text-[10px] text-bone">Evidence · {shownClue.name}</p>
+            )}
+          </div>
+
+          <div className="relative min-h-[200px] overflow-hidden border-[3px] border-ink bg-blood">
+            {focus ? (
+              <>
+                <img key={focus.id} src={focus.portrait} alt={focus.name} className="ink-wipe absolute inset-0 h-full w-full object-cover object-[30%_30%] mix-blend-multiply grayscale contrast-125" />
+                <div className="absolute inset-0 halftone opacity-50" />
+                <div className="absolute bottom-0 left-0 bg-ink px-3 py-1.5 text-bone">
+                  <p className="font-display text-[20px] uppercase leading-none">{focus.name}</p>
+                  <p className="tag mt-0.5 text-[10px] text-bone-2">{focus.role} · trust {focus.trust}</p>
                 </div>
-
-                {game.error && (
-                  <p className="mt-6 border-l-2 border-burgundy-bright pl-4 text-[14px] text-ivory-dim" role="alert">
-                    {game.error}
-                  </p>
-                )}
-
-                {ended ? (
-                  <button
-                    type="button"
-                    onClick={game.showEnding}
-                    data-testid="see-ending"
-                    className="group mt-10 flex h-14 w-full items-center justify-between bg-ivory px-6 whitespace-nowrap text-ink transition-colors hover:bg-[#f6efe1] sm:w-auto sm:min-w-[300px]"
-                  >
-                    <span className="font-sc text-[15px] font-semibold tracking-[0.2em]">See how it ends</span>
-                    <ArrowRight className="ml-6 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
-                  </button>
-                ) : (
-                  <div className="mt-12">
-                    <div className="flex items-baseline justify-between border-b border-hair pb-3">
-                      <h2 className="label-sc text-[14px] text-ivory-faint">
-                        what do you do{' '}
-                        <span className="text-ivory-faint/70">
-                          · turn {turnShown} of {s.maxTurns}
-                          {s.maxTurns - s.turn === 1 ? ' · last chance' : ''}
-                        </span>
-                      </h2>
-                      <span className="hidden text-[12px] text-ivory-faint sm:inline">Press 1–3</span>
+                {trustDelta !== 0 && (
+                  <div key={`t-${s.version}`} className="stamp-in absolute top-3 right-3 grid h-[86px] w-[86px] place-items-center bg-bone text-center text-ink [clip-path:polygon(50%_0,61%_25%,90%_12%,78%_40%,100%_55%,74%_64%,82%_95%,55%_78%,30%_100%,30%_70%,0_70%,22%_50%,4%_24%,35%_28%)]" style={{ animationDelay: '.55s' }} data-testid="trust-stamp">
+                    <div>
+                      <p className="font-display text-[24px] leading-none">{trustDelta > 0 ? `+${trustDelta}` : trustDelta}</p>
+                      <p className="tag text-[9px]">trust</p>
                     </div>
-                    <ol data-testid="choices">
-                      {s.availableActions.map((c, i) => (
-                        <li key={c.id + i} className="border-b border-hair">
-                          <button
-                            type="button"
-                            onClick={() => choose(c.label, c.id)}
-                            className="group grid w-full grid-cols-[2rem_1fr_auto] items-start gap-x-3 py-5 text-left focus-visible:bg-ivory/[0.04] focus-visible:outline-none sm:grid-cols-[2.75rem_1fr_auto] sm:py-6"
-                          >
-                            <span className="font-display text-[26px] leading-[1.1] text-amber italic">{i + 1}</span>
-                            <span className="block font-display text-[21px] leading-[1.3] text-ivory transition-colors group-hover:text-amber sm:text-[23px]">{c.label}</span>
-                            <ArrowRight className="mt-1.5 h-5 w-5 -translate-x-1 text-amber opacity-0 transition-[opacity,transform] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100" strokeWidth={1.25} />
-                          </button>
-                        </li>
-                      ))}
-                    </ol>
-                    <form
-                      className="mt-8 flex items-center gap-3 border-b border-hair-strong pb-2 transition-[border-color] focus-within:border-amber"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (draft.trim()) choose(draft.trim(), undefined, 'custom');
-                      }}
-                    >
-                      <span className="font-display text-[22px] text-ivory-faint italic">—</span>
-                      <input
-                        value={draft}
-                        maxLength={280}
-                        onChange={(e) => setDraft(e.target.value)}
-                        placeholder="Or do something else…"
-                        aria-label="Attempt your own action"
-                        data-testid="custom-action"
-                        className="h-12 min-w-0 flex-1 bg-transparent font-display text-[21px] text-ivory placeholder:text-ivory-faint placeholder:italic focus:outline-none sm:text-[22px]"
-                      />
-                      <button
-                        type="submit"
-                        disabled={!draft.trim()}
-                        data-testid="attempt"
-                        className="h-10 shrink-0 px-4 font-sc text-[14px] font-semibold tracking-[0.2em] whitespace-nowrap text-amber transition-[color,opacity] enabled:hover:text-ivory disabled:cursor-not-allowed disabled:text-ivory-faint disabled:opacity-50"
-                      >
-                        Attempt
-                      </button>
-                    </form>
-                    <p className="mt-2 text-[12px] text-ivory-faint">Anything you can imagine. Not everything will work — the world keeps its rules.</p>
                   </div>
                 )}
-              </motion.div>
+              </>
+            ) : (
+              <div className="grid h-full place-items-center p-4 text-bone">
+                <p className="display text-center text-[28px]">No one<br />is watching.<br /><span className="text-ink">Yet.</span></p>
+              </div>
             )}
-          </AnimatePresence>
-        </section>
-      </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Title + choices */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
+        <div className="relative pt-6">
+          {outcome && !writing && (
+            <span key={`o-${s.version}`} className={`stamp stamp-in absolute top-0 left-1 text-[22px] ${outcome.bad ? 'text-blood' : 'text-ink'}`} data-testid="outcome-tag">
+              {outcome.label}
+            </span>
+          )}
+          <h1 key={s.scene.title} className="display ink-wipe mt-4 text-[44px] sm:text-[64px] xl:text-[76px]" data-testid="scene-title">
+            {s.scene.title}
+          </h1>
+          {otherChanges.length > 0 && !writing && (
+            <ul className="mt-3 flex flex-wrap gap-2" data-testid="changes">
+              {otherChanges.map((c) => (
+                <li key={c} className={`border-2 px-2 py-0.5 tag text-[11px] ${/trust -|Removed|World/.test(c) ? 'border-blood text-blood' : 'border-ink'}`}>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )}
+          {game.error && (
+            <p className="mt-3 border-l-4 border-blood pl-3 text-[14px] font-medium" role="alert">{game.error}</p>
+          )}
+        </div>
+
+        <div>
+          {ended ? (
+            <button
+              type="button"
+              onClick={game.showEnding}
+              data-testid="see-ending"
+              className="group flex w-full items-center justify-between border-[3px] border-ink bg-blood px-5 py-4 text-bone shadow-[6px_6px_0_#0b0b0c] transition-transform hover:-translate-y-1"
+            >
+              <span className="display text-[34px]">Dawn breaks</span>
+              <span className="tag">See how it ends →</span>
+            </button>
+          ) : (
+            <>
+              <p className="tag mb-2 flex justify-between">
+                <span>Next panel — {s.maxTurns - s.turn === 1 ? <b className="text-blood">last move</b> : `${s.maxTurns - s.turn} moves left`}</span>
+                <span className="hidden text-smoke sm:inline">Press 1–3 · C casebook</span>
+              </p>
+              <ol className="space-y-2" data-testid="choices">
+                {s.availableActions.map((c, i) => {
+                  const chosen = writing && game.pendingAction === c.label;
+                  return (
+                    <li key={c.id + i}>
+                      <button
+                        type="button"
+                        disabled={writing}
+                        onClick={() => choose(c.label, c.id)}
+                        className={`group relative flex w-full items-center gap-3 overflow-hidden border-[3px] border-ink px-3 py-2.5 text-left transition-[transform,box-shadow,background-color,color] duration-150 enabled:hover:-translate-x-1 enabled:hover:-rotate-[0.6deg] enabled:hover:bg-blood enabled:hover:text-bone enabled:hover:shadow-[6px_6px_0_#0b0b0c] disabled:cursor-not-allowed ${chosen ? 'bg-blood text-bone' : writing ? 'bg-bone opacity-40' : 'bg-bone'}`}
+                      >
+                        <span className={`font-display text-[22px] leading-none ${chosen ? 'text-bone' : 'text-blood group-hover:text-bone'}`}>{i + 1}</span>
+                        <span className="text-[16px] font-bold leading-tight sm:text-[17px]">{c.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <form
+                className="mt-2 flex items-center gap-2 border-[3px] border-dashed border-ink bg-bone px-3 focus-within:border-solid focus-within:border-blood"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (draft.trim()) choose(draft.trim(), undefined, 'custom');
+                }}
+              >
+                <span className="font-display text-[20px] text-blood">?</span>
+                <input
+                  value={draft}
+                  maxLength={280}
+                  disabled={writing}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={writing && game.pendingAction && !s.availableActions.some((a) => a.label === game.pendingAction) ? game.pendingAction : 'Write your own move…'}
+                  aria-label="Attempt your own action"
+                  data-testid="custom-action"
+                  className="h-11 min-w-0 flex-1 bg-transparent font-mono text-[15px] text-ink placeholder:text-smoke focus:outline-none disabled:cursor-not-allowed"
+                />
+                <button type="submit" disabled={!draft.trim() || writing} data-testid="attempt" className="font-display text-[14px] uppercase text-blood disabled:text-smoke">
+                  Attempt
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </section>
 
       <Casebook view={view} open={open} tab={tab} onClose={() => setOpen(false)} onTab={setTab} />
       {inspector && <Inspector game={game} onClose={() => setInspector(false)} />}
     </main>
-  );
-}
-
-function TurnTicks({ turn, max, ended }: { turn: number; max: number; ended: boolean }) {
-  const current = Math.min(turn + 1, max);
-  return (
-    <div className="flex items-center gap-3" aria-label={`Turn ${current} of ${max}`} data-testid="turns">
-      <div className="flex items-center gap-1.5">
-        {Array.from({ length: max }).map((_, i) => (
-          <span key={i} className={`h-[2px] w-6 transition-colors duration-700 sm:w-8 ${i < turn ? 'bg-amber-dim' : i === turn && !ended ? 'bg-amber' : 'bg-ivory/20'}`} />
-        ))}
-      </div>
-      <span className="font-display text-[15px] whitespace-nowrap text-ivory-dim tabular-nums">
-        {ended ? 'dawn' : (
-          <>
-            {current} <span className="text-ivory-faint">of</span> {max}
-          </>
-        )}
-      </span>
-    </div>
-  );
-}
-
-function ChosenEcho({ text }: { text: string }) {
-  return (
-    <div className="flex gap-4 pt-2">
-      <span className="label-sc shrink-0 pt-1 text-[13px] text-ivory-faint">you</span>
-      <p className="font-display text-[20px] leading-[1.45] text-ivory-dim italic sm:text-[21px]">{text}</p>
-    </div>
   );
 }

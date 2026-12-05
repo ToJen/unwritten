@@ -25,7 +25,7 @@ export const theLastGuest: Scenario = {
   startLocation: 'lobby',
   openingTitle: 'Nobody Checked In',
   openingNarrative:
-    'Rain hammers the tall windows of the Vesper. Behind the walnut desk, Evelyn Vale smiles without warmth: no one has checked in tonight, she says. But on a brass hook behind her hangs a camel wool coat — Nora\'s coat. Above it, the great lobby clock has stopped at 11:47. Across the room, a man in an olive coat watches the door as if waiting for the road to open.',
+    'Rain hammers the tall windows of the Vesper. Behind the walnut desk, Evelyn Vale smiles without warmth: no one has checked in tonight, she says. But on a brass hook behind her hangs a red wool coat — Nora\'s coat. Above it, the great lobby clock has stopped at 11:47. Across the room, a man in an olive coat watches the door as if waiting for the road to open.',
   openingActions: [
     { id: 'examine_coat', label: 'Step behind the desk and examine Nora\'s coat' },
     { id: 'question_evelyn', label: 'Press Evelyn on why Nora\'s coat is here' },
@@ -46,7 +46,7 @@ export const theLastGuest: Scenario = {
     'The hotel launders money for its owner Julian Graves via fictional "ghost guest" bookings. Nora Hale (forensic accountant) checked into Room 204 at 9:10 PM to audit it and found the real ledger, volume 1987-B, in the basement archive. Marcus Reed is Graves\'s courier sent to take the ledger out at dawn; he threatened Nora in the corridor at 11:40. At 11:47 Nora pulled the main breaker to escape in the dark, stopping the lobby clock. Arthur Finch hid her in the service passage behind the laundry. Evelyn erased Nora\'s check-in on Graves\'s orders, out of fear.',
   locations: [
     { id: 'lobby', name: 'The Lobby', description: 'Marble, walnut and rain. The stopped clock presides over everything.', asset: '/assets/locations/lobby.jpg', neighbors: ['reception', 'corridor', 'entrance', 'archive'] },
-    { id: 'reception', name: 'Reception Desk', description: 'Evelyn\'s domain: the guest register, the key cabinet, Nora\'s coat on its hook.', asset: '/assets/characters/evelyn.jpg', neighbors: ['lobby'] },
+    { id: 'reception', name: 'Reception Desk', description: 'Evelyn\'s domain: the guest register, the key cabinet, Nora\'s coat on its hook.', asset: '/assets/locations/lobby.jpg', neighbors: ['lobby'] },
     { id: 'corridor', name: 'Second-Floor Corridor', description: 'Flickering sconces and burgundy carpet. One door at the end stands ajar.', asset: '/assets/locations/corridor.jpg', neighbors: ['lobby', 'room_204'] },
     {
       id: 'room_204', name: 'Room 204', description: 'Nora\'s room — officially, nobody\'s room.', asset: '/assets/locations/room-204.jpg', neighbors: ['corridor'],
@@ -90,7 +90,7 @@ export const theLastGuest: Scenario = {
     },
   ],
   clues: [
-    { id: 'noras_coat', name: 'Nora\'s Coat', description: 'Nora\'s camel wool coat, hung out of sight behind the reception desk.', asset: '/assets/clues/coat-key.jpg', locations: ['lobby', 'reception'], trigger: 'Known from the start.' },
+    { id: 'noras_coat', name: 'Nora\'s Coat', description: 'Nora\'s red wool coat, hung out of sight behind the reception desk.', asset: '/assets/clues/coat.jpg', locations: ['lobby', 'reception'], trigger: 'Known from the start.' },
     {
       id: 'room_key_204', name: 'Key to Room 204', description: 'A brass key on an engraved fob, hidden in the lining of Nora\'s coat. She was a guest here.', asset: '/assets/clues/coat-key.jpg',
       locations: ['lobby', 'reception'], trigger: 'Examining, searching or checking the pockets of Nora\'s coat.', grantsItem: 'brass_key_204', revealsFact: 'nora_checked_in',

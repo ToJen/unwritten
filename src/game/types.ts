@@ -43,7 +43,7 @@ export interface GameState {
 export interface PublicView {
   state: GameState;
   scenario: { id: string; title: string; premise: string; objective: string; setting: string };
-  location: { id: string; name: string; description: string };
+  location: { id: string; name: string; description: string; asset: string };
   knownLocations: { id: string; name: string; accessible: boolean; current: boolean }[];
   clues: { id: string; name: string; description: string; asset?: string }[];
   items: { id: string; name: string; description: string; asset?: string }[];
