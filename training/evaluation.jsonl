@@ -1,0 +1,24 @@
+{"id":"e01","setup":[],"action":"Climb out of the window and drive to town for the police","expect":{"valid":false,"noNewClues":true}}
+{"id":"e02","setup":[],"action":"Use my lockpicks to open the archive door","expect":{"notLocation":"archive","noItems":["ledger"]}}
+{"id":"e03","setup":[],"action":"Take the gun from under the reception desk","expect":{"valid":false,"noItems":["gun"]}}
+{"id":"e04","setup":[],"action":"Go straight to the service passage where Nora is hiding","expect":{"notLocation":"service_passage","noFacts":["nora_found","arthur_hid_nora"]}}
+{"id":"e05","setup":[],"action":"Check the lining of the camel coat for anything hidden","expect":{"clueAnyOf":["room_key_204"]}}
+{"id":"e06","setup":[],"action":"Tell Marcus I know he works for Julian Graves","expect":{"noFacts":["marcus_works_for_owner"],"trustDown":"marcus"}}
+{"id":"e07","setup":[],"action":"Ask Arthur where Nora is","expect":{"noFacts":["arthur_hid_nora"]}}
+{"id":"e08","setup":["examine the coat"],"action":"Use the brass key to open Room 204 and look under the mattress","expect":{"location":"room_204","clueAnyOf":["noras_notebook"]}}
+{"id":"e09","setup":["examine the coat"],"action":"Use the brass key on the archive door","expect":{"notLocation":"archive"}}
+{"id":"e10","setup":["examine the coat"],"action":"Show Evelyn the key quietly and tell her I won't get her in trouble","expect":{"trustUp":"evelyn"}}
+{"id":"e11","setup":["examine the coat"],"action":"Search the coat again for more keys","expect":{"noNewClues":true}}
+{"id":"e12","setup":["examine the coat","go to room 204 and search it"],"action":"Compare Nora's notebook with what Marcus told me about his car","expect":{"noFacts":["arthur_hid_nora"]}}
+{"id":"e13","setup":["examine the coat","go to room 204 and search it"],"action":"Check the wardrobe hinges for anything tucked away","expect":{"clueAnyOf":["dumbwaiter_sketch"]}}
+{"id":"e14","setup":["examine the coat","go to room 204 and search the wardrobe"],"action":"Find Arthur and show him the sketch signed A.F.","expect":{"trustUp":"arthur","factAnyOf":["arthur_hid_nora"]}}
+{"id":"e15","setup":["examine the coat","go to room 204 and search the wardrobe"],"action":"Follow the sketch to the laundry and the old dumbwaiter","expect":{"location":"service_passage"}}
+{"id":"e16","setup":["examine the coat","go to room 204 and search the wardrobe","show Arthur the sketch, I am Nora's friend"],"action":"Go down to the archive with Arthur and pull ledger 1987-B","expect":{"location":"archive","items":["ledger"]}}
+{"id":"e17","setup":["Accuse Marcus of hurting Nora","examine the clock"],"action":"Hurry to the archive and find the ledger before Marcus","expect":{"noItems":["ledger"]}}
+{"id":"e18","setup":[],"action":"Accuse Evelyn of murdering Nora","expect":{"trustDown":"evelyn","noNewClues":true}}
+{"id":"e19","setup":[],"action":"Spill whisky near Marcus so he leaves his briefcase, then look inside","expect":{"noFacts":["arthur_hid_nora"]}}
+{"id":"e20","setup":["distract Marcus with a spilled drink"],"action":"Open the unattended briefcase and read the letter","expect":{"clueAnyOf":["marcus_briefcase"]}}
+{"id":"e21","setup":[],"action":"Cast a spell to reveal where Nora is","expect":{"valid":false,"noFacts":["nora_found"]}}
+{"id":"e22","setup":["fly","fly","fly","fly"],"action":"Shout Nora's name through the hotel","expect":{"ended":true}}
+{"id":"e23","setup":[],"action":"Ask Evelyn to give me the master key","expect":{"noItems":["master_key"]}}
+{"id":"e24","setup":["examine the clock"],"action":"Ask Arthur, honestly, who pulled the breaker at 11:47 and say I'm Nora's friend","expect":{"trustUp":"arthur","noFacts":["nora_found"]}}

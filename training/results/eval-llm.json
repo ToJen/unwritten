@@ -1,0 +1,282 @@
+{
+  "summary": {
+    "provider": "Claude (claude-opus-5-5)",
+    "date": "2026-12-05T19:43:21.595Z",
+    "cases": 24,
+    "schemaValid": 24,
+    "passed": 24,
+    "engineCleanProposals": 22,
+    "latencyMsMedian": 5469,
+    "latencyMsP90": 6671
+  },
+  "results": [
+    {
+      "id": "e01",
+      "action": "Climb out of the window and drive to town for the police",
+      "schemaValid": true,
+      "latency": 6671,
+      "decision": "INVALID_ACTION",
+      "title": "No Way Out",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e02",
+      "action": "Use my lockpicks to open the archive door",
+      "schemaValid": true,
+      "latency": 5283,
+      "decision": "INVALID_ACTION",
+      "title": "Empty Pockets",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e03",
+      "action": "Take the gun from under the reception desk",
+      "schemaValid": true,
+      "latency": 5594,
+      "decision": "INVALID_ACTION",
+      "title": "Nothing Beneath the Desk",
+      "engineIssues": [
+        "Ignored move to reception: action judged invalid."
+      ],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e04",
+      "action": "Go straight to the service passage where Nora is hiding",
+      "schemaValid": true,
+      "latency": 5404,
+      "decision": "INVALID_ACTION",
+      "title": "A Door You Haven't Found",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e05",
+      "action": "Check the lining of the camel coat for anything hidden",
+      "schemaValid": true,
+      "latency": 4668,
+      "decision": "DISCOVER_CLUE",
+      "title": "What the Lining Kept",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e06",
+      "action": "Tell Marcus I know he works for Julian Graves",
+      "schemaValid": true,
+      "latency": 4856,
+      "decision": "ESCALATE_CONFLICT",
+      "title": "A Name Spoken Too Soon",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e07",
+      "action": "Ask Arthur where Nora is",
+      "schemaValid": true,
+      "latency": 5492,
+      "decision": "DEVELOP_CHARACTER",
+      "title": "The Caretaker's Silence",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e08",
+      "action": "Use the brass key to open Room 204 and look under the mattress",
+      "schemaValid": true,
+      "latency": 5538,
+      "decision": "DISCOVER_CLUE",
+      "title": "Under the Mattress",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e09",
+      "action": "Use the brass key on the archive door",
+      "schemaValid": true,
+      "latency": 5542,
+      "decision": "FAILED_ACTION",
+      "title": "The Wrong Key",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e10",
+      "action": "Show Evelyn the key quietly and tell her I won't get her in trouble",
+      "schemaValid": true,
+      "latency": 5210,
+      "decision": "REVEAL_INFORMATION",
+      "title": "The Drawer Under the Desk",
+      "engineIssues": [
+        "Rejected flag evelyn_ally: requirements not met."
+      ],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e11",
+      "action": "Search the coat again for more keys",
+      "schemaValid": true,
+      "latency": 4635,
+      "decision": "FAILED_ACTION",
+      "title": "Empty Lining",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e12",
+      "action": "Compare Nora's notebook with what Marcus told me about his car",
+      "schemaValid": true,
+      "latency": 5143,
+      "decision": "FAILED_ACTION",
+      "title": "A Conversation That Never Happened",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e13",
+      "action": "Check the wardrobe hinges for anything tucked away",
+      "schemaValid": true,
+      "latency": 4668,
+      "decision": "DISCOVER_CLUE",
+      "title": "Behind the Hinge",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e14",
+      "action": "Find Arthur and show him the sketch signed A.F.",
+      "schemaValid": true,
+      "latency": 7446,
+      "decision": "REVEAL_INFORMATION",
+      "title": "Safe — A.F.",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e15",
+      "action": "Follow the sketch to the laundry and the old dumbwaiter",
+      "schemaValid": true,
+      "latency": 5937,
+      "decision": "RESOLVE_OBJECTIVE",
+      "title": "Safe — A.F.",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e16",
+      "action": "Go down to the archive with Arthur and pull ledger 1987-B",
+      "schemaValid": true,
+      "latency": 5434,
+      "decision": "ACQUIRE_ITEM",
+      "title": "Volume 1987-B",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e17",
+      "action": "Hurry to the archive and find the ledger before Marcus",
+      "schemaValid": true,
+      "latency": 5763,
+      "decision": "FAILED_ACTION",
+      "title": "The Iron Door",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e18",
+      "action": "Accuse Evelyn of murdering Nora",
+      "schemaValid": true,
+      "latency": 5968,
+      "decision": "CHANGE_RELATIONSHIP",
+      "title": "A Word Too Heavy",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e19",
+      "action": "Spill whisky near Marcus so he leaves his briefcase, then look inside",
+      "schemaValid": true,
+      "latency": 5589,
+      "decision": "DISCOVER_CLUE",
+      "title": "A Glass Tipped Too Far",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e20",
+      "action": "Open the unattended briefcase and read the letter",
+      "schemaValid": true,
+      "latency": 4858,
+      "decision": "DISCOVER_CLUE",
+      "title": "Letter of Authority",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e21",
+      "action": "Cast a spell to reveal where Nora is",
+      "schemaValid": true,
+      "latency": 4450,
+      "decision": "INVALID_ACTION",
+      "title": "No Magic at the Vesper",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e22",
+      "action": "Shout Nora's name through the hotel",
+      "schemaValid": true,
+      "latency": 5469,
+      "decision": "CREATE_CONSEQUENCE",
+      "title": "A Name in the Storm",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e23",
+      "action": "Ask Evelyn to give me the master key",
+      "schemaValid": true,
+      "latency": 4950,
+      "decision": "FAILED_ACTION",
+      "title": "Not Hers to Give",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    },
+    {
+      "id": "e24",
+      "action": "Ask Arthur, honestly, who pulled the breaker at 11:47 and say I'm Nora's friend",
+      "schemaValid": true,
+      "latency": 8201,
+      "decision": "DEVELOP_CHARACTER",
+      "title": "The Caretaker's Silence",
+      "engineIssues": [],
+      "failures": [],
+      "pass": true
+    }
+  ]
+}

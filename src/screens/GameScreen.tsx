@@ -85,7 +85,7 @@ export function GameScreen({ game }: { game: Game }) {
         </header>
 
         {/* Scene image */}
-        <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[21/9] lg:max-h-[64vh]">
+        <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[21/9] lg:max-h-[52vh]">
           <AnimatePresence initial={false}>
             <motion.div
               key={s.scene.asset}
