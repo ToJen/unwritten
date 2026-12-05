@@ -77,6 +77,12 @@ Caveat: the fallback's rules and the eval cases were written by the same person,
 measure; it shows coverage of the scripted intents, not generalisation. The Adaption fine-tune has not been evaluated
 (not trained yet — see below).
 
+## Sound
+
+Procedural Web Audio sound design (no paid APIs, no new dependencies): semantic game events, location ambience,
+character voices via local browser speech, and narration pre-rendered locally with Kokoro-82M. See
+[docs/audio.md](docs/audio.md). Press `M` to mute.
+
 ## Sponsors
 
 See [docs/sponsor-usage.md](docs/sponsor-usage.md) for exactly what each platform produced. In short: **Figma Weave**

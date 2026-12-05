@@ -3,6 +3,9 @@ import { BookOpen, Terminal } from 'lucide-react';
 import { Wordmark, TurnTally } from '../components/Wordmark';
 import { Casebook, type Tab } from '../components/Casebook';
 import { Inspector } from '../components/Inspector';
+import { AudioControls } from '../components/AudioControls';
+import { useGameAudio } from '../audio/useGameAudio';
+import { play } from '../audio/sounds';
 import type { Game } from '../hooks/useGame';
 import type { PublicView } from '../game/types';
 
@@ -62,19 +65,27 @@ export function GameScreen({ game }: { game: Game }) {
   const trustChange = focus ? last?.changes.find((c) => c.startsWith(focus.name) && c.includes('trust')) : undefined;
   const trustDelta = trustChange ? Number(trustChange.split('trust ')[1]) : 0;
   const outcome = last ? OUTCOME[last.valid ? last.category : 'impossible'] ?? OUTCOME.plausible : null;
+  useGameAudio(view, writing, focus?.id ?? null, speech.quote);
+  const toggleCasebook = (next: boolean) => {
+    play(next ? 'CASEBOOK_OPEN' : 'CASEBOOK_CLOSE');
+    setOpen(next);
+  };
   const otherChanges = (last?.changes ?? []).filter((c) => c !== trustChange && !c.startsWith('Clue: '));
 
   const choose = (text: string, id?: string, type: 'suggested' | 'custom' = 'suggested') => {
     if (writing || ended) return;
     game.act({ type, id, text });
-    if (type === 'custom') setDraft('');
+    if (type === 'custom') {
+      play('ACTION_SUBMIT');
+      setDraft('');
+    }
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (e.key === '`') setInspector((v) => !v);
-      if (e.key.toLowerCase() === 'c') setOpen((o) => !o);
+      if (e.key.toLowerCase() === 'c') toggleCasebook(!open);
       const a = s.availableActions[Number(e.key) - 1];
       if (a) choose(a.label, a.id);
     };
@@ -93,6 +104,7 @@ export function GameScreen({ game }: { game: Game }) {
           <TurnTally turn={s.turn} max={s.maxTurns} ended={ended} />
         </div>
         <div className="flex items-stretch gap-2">
+          <AudioControls replay />
           <button
             type="button"
             onClick={() => setInspector((v) => !v)}
@@ -105,7 +117,7 @@ export function GameScreen({ game }: { game: Game }) {
           <button
             type="button"
             data-testid="open-casebook"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => toggleCasebook(!open)}
             aria-expanded={open}
             className="flex items-center gap-3 border-[3px] border-ink bg-bone px-3 py-1.5 shadow-[4px_4px_0_#0b0b0c] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
           >
@@ -126,6 +138,7 @@ export function GameScreen({ game }: { game: Game }) {
             <img src={view.location.asset ?? s.scene.asset} alt="" className="drift h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).src = '/assets/locations/lobby.jpg')} />
           </div>
           <div className="pointer-events-none absolute inset-0 halftone opacity-40 mix-blend-multiply" />
+          {s.version > 0 && !writing && <div key={`flip-${s.version}`} aria-hidden className="page-flip pointer-events-none absolute inset-0 z-20" />}
 
           <p className="absolute top-3 left-3 border-2 border-ink bg-bone px-2.5 py-1 tag text-[11px] text-ink shadow-[3px_3px_0_#0b0b0c]" data-testid="location">
             {view.location.name}. The Vesper Hotel.
@@ -171,7 +184,7 @@ export function GameScreen({ game }: { game: Game }) {
 
         {/* Right column: evidence + character */}
         <div className="grid min-h-0 grid-cols-2 gap-4 lg:grid-cols-1 lg:grid-rows-2">
-          <div className="relative min-h-[200px] overflow-hidden border-[3px] border-ink bg-bone" data-testid="evidence-panel">
+          <div key={newClue ? `ev-${s.version}` : 'ev'} className={`relative min-h-[200px] overflow-hidden border-[3px] border-ink bg-bone ${newClue ? 'impact' : ''}`} data-testid="evidence-panel">
             {shownClue?.asset ? (
               <img key={`img-${shownClue.id}`} src={shownClue.asset} alt="" className="ink-wipe absolute inset-0 h-full w-full object-cover" />
             ) : (
@@ -267,8 +280,9 @@ export function GameScreen({ game }: { game: Game }) {
                       <button
                         type="button"
                         disabled={writing}
+                        onPointerDown={() => !writing && play('ACTION_SELECT')}
                         onClick={() => choose(c.label, c.id)}
-                        className={`group relative flex w-full items-center gap-3 overflow-hidden border-[3px] border-ink px-3 py-2.5 text-left transition-[transform,box-shadow,background-color,color] duration-150 enabled:hover:-translate-x-1 enabled:hover:-rotate-[0.6deg] enabled:hover:bg-blood enabled:hover:text-bone enabled:hover:shadow-[6px_6px_0_#0b0b0c] disabled:cursor-not-allowed ${chosen ? 'bg-blood text-bone' : writing ? 'bg-bone opacity-40' : 'bg-bone'}`}
+                        className={`press group relative flex w-full items-center gap-3 overflow-hidden border-[3px] border-ink px-3 py-2.5 text-left transition-[transform,box-shadow,background-color,color] duration-150 enabled:hover:-translate-x-1 enabled:hover:-rotate-[0.6deg] enabled:hover:bg-blood enabled:hover:text-bone enabled:hover:shadow-[6px_6px_0_#0b0b0c] disabled:cursor-not-allowed ${chosen ? 'bg-blood text-bone' : writing ? 'bg-bone opacity-40' : 'bg-bone'}`}
                       >
                         <span className={`font-display text-[22px] leading-none ${chosen ? 'text-bone' : 'text-blood group-hover:text-bone'}`}>{i + 1}</span>
                         <span className="text-[16px] font-bold leading-tight sm:text-[17px]">{c.label}</span>
@@ -304,7 +318,7 @@ export function GameScreen({ game }: { game: Game }) {
         </div>
       </section>
 
-      <Casebook view={view} open={open} tab={tab} onClose={() => setOpen(false)} onTab={setTab} />
+      <Casebook view={view} open={open} tab={tab} onClose={() => toggleCasebook(false)} onTab={(t) => { play('CASEBOOK_TAB_CHANGE'); setTab(t); }} />
       {inspector && <Inspector game={game} onClose={() => setInspector(false)} />}
     </main>
   );

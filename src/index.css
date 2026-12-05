@@ -68,3 +68,33 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   .stamp-in, .ink-wipe, .drift, .writing-sweep, .caret, .flash { animation: none !important; }
 }
+
+/* ---- Tactile motion (synchronised with audio cues) ---- */
+.press { transition: transform .08s ease-out, box-shadow .08s ease-out; }
+.press:active:not(:disabled) { transform: translate(3px, 3px) scale(.985) !important; box-shadow: none !important; }
+
+/* Comic page turn across the scene panel when a new turn lands. */
+@keyframes page-flip {
+  0% { transform: translateX(0) skewX(0); opacity: 1; background: var(--color-bone); }
+  55% { transform: translateX(65%) skewX(-12deg); opacity: 1; }
+  100% { transform: translateX(110%) skewX(-18deg); opacity: 0; }
+}
+.page-flip { animation: page-flip .42s cubic-bezier(.6,0,.3,1) both; background: var(--color-bone); box-shadow: -18px 0 30px rgba(11,11,12,.35); transform-origin: left center; }
+
+/* Restrained impact when evidence lands. */
+@keyframes impact { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-3px, 2px) rotate(-.3deg); } 40% { transform: translate(3px,-2px); } 60% { transform: translate(-2px, 1px); } 80% { transform: translate(1px,0); } }
+.impact { animation: impact .32s .34s ease-out both; }
+
+/* Photographs snap onto the evidence board. */
+@keyframes snap-in { 0% { opacity: 0; transform: translateY(-18px) rotate(-10deg) scale(1.08); } 70% { opacity: 1; transform: translateY(2px) rotate(1deg) scale(.99); } 100% { opacity: 1; } }
+.snap-in { animation: snap-in .34s cubic-bezier(.2,.9,.3,1.15) both; }
+
+/* Casebook opens like a heavy page. */
+@keyframes paper-open { 0% { transform: perspective(1400px) rotateY(-28deg) translateX(18%); opacity: 0; transform-origin: right center; } 100% { transform: none; opacity: 1; } }
+.paper-open { animation: paper-open .36s cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-flip, .impact, .snap-in, .paper-open { animation: none !important; }
+  .page-flip { display: none; }
+  .press:active:not(:disabled) { transform: none !important; }
+}

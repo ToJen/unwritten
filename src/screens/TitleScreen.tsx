@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Wordmark } from '../components/Wordmark';
+import { AudioControls } from '../components/AudioControls';
 import type { Game } from '../hooks/useGame';
 
 /** Title screen — Direction B, from the Magic Patterns "B · Title" frame, with Weave key art. */
@@ -47,7 +48,7 @@ export function TitleScreen({ game }: { game: Game }) {
           onClick={hasSave ? game.resume : () => !game.busy && game.begin()}
           disabled={game.busy}
           data-testid={hasSave ? 'continue' : 'begin'}
-          className="group relative flex min-h-[150px] flex-1 flex-col justify-end border-[3px] border-ink bg-blood p-4 text-left text-bone shadow-[6px_6px_0_#0b0b0c] outline-none transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ink disabled:cursor-wait"
+          className="press group relative flex min-h-[150px] flex-1 flex-col justify-end border-[3px] border-ink bg-blood p-4 text-left text-bone shadow-[6px_6px_0_#0b0b0c] outline-none transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ink disabled:cursor-wait"
         >
           <span className="tag text-[11px]">{hasSave ? `Turn ${save!.state.turn + 1} · ${save!.location.name}` : 'New case'}</span>
           <span className="display text-[46px]">{game.busy ? 'Opening…' : hasSave ? 'Continue' : 'Play'}</span>
@@ -79,7 +80,10 @@ export function TitleScreen({ game }: { game: Game }) {
           <p className="tag text-[10px] text-bone-2">Game master</p>
           <p className="mt-1 font-mono text-[12px] leading-snug">{game.health ? game.health.default : 'connecting…'}</p>
           {game.error && <p className="mt-2 text-[12px] text-blood">{game.error}</p>}
-          <p className="tag mt-3 text-[10px] text-bone-2">↵ select · ↑↓ move</p>
+          <div className="mt-3 flex items-center justify-between">
+            <p className="tag text-[10px] text-bone-2">↵ select · ↑↓ move · M mute</p>
+            <AudioControls dark />
+          </div>
         </div>
       </nav>
     </main>

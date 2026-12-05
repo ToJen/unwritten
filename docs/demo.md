@@ -7,6 +7,7 @@ players do? We built **Unwritten**. Figma Weave created the cinematic world, Mag
 the game master's specialised intelligence, and a game engine makes sure every decision has real, consistent consequences.
 
 ## Live steps
+0. Turn the laptop volume up: the opening has narration, the storm ambience changes per room, and characters speak their speech-bubble lines. `M` mutes instantly.
 1. `npm run dev`, open http://localhost:5180 (desktop, full screen). Title screen: Weave graphic-novel key art with storm flashes.
 2. **Begin.** Read the opening: the receptionist says no one checked in; Nora's coat hangs behind the desk; clock at 11:47.
 3. **Wow moment: ask the room for an action nobody wrote.** Good ones (the first three were verified against the live model during build):

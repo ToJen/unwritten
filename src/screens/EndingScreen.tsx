@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 import { Wordmark } from '../components/Wordmark';
+import { AudioControls } from '../components/AudioControls';
 import type { Game } from '../hooks/useGame';
 
 /** Ending splash — Direction B. One treatment per outcome. */
@@ -25,7 +26,10 @@ export function EndingScreen({ game }: { game: Game }) {
         {e.id !== 'last_guest' && <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />}
         <div className="absolute top-0 inset-x-0 flex items-center justify-between border-b-[3px] border-ink bg-bone px-4 py-2.5">
           <Wordmark />
-          <p className="tag text-[11px]">Dawn · {s.turn} turns · {view.clues.length} of 9 clues</p>
+          <div className="flex items-center gap-3">
+            <p className="tag hidden text-[11px] sm:block">Dawn · {s.turn} turns · {view.clues.length} of 9 clues</p>
+            <AudioControls replay />
+          </div>
         </div>
         <span className={`stamp stamp-in absolute top-20 right-6 text-[30px] sm:text-[44px] ${t.stampColor}`} style={{ animationDelay: '.6s', mixBlendMode: 'normal' }}>
           {t.stamp}
@@ -91,7 +95,7 @@ export function EndingScreen({ game }: { game: Game }) {
             onClick={game.begin}
             disabled={game.busy}
             data-testid="replay"
-            className="flex min-h-[130px] flex-col justify-end border-[3px] border-ink bg-blood p-5 text-left text-bone shadow-[6px_6px_0_#0b0b0c] transition-transform hover:-translate-y-1 disabled:cursor-wait"
+            className="press flex min-h-[130px] flex-col justify-end border-[3px] border-ink bg-blood p-5 text-left text-bone shadow-[6px_6px_0_#0b0b0c] transition-transform hover:-translate-y-1 disabled:cursor-wait"
           >
             <RotateCcw className="mb-auto h-6 w-6" strokeWidth={2.5} />
             <span className="tag text-[11px]">Every choice creates a new reality</span>

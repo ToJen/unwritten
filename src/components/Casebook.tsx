@@ -17,7 +17,7 @@ export function Casebook({ view, open, tab, onClose, onTab }: { view: PublicView
   return (
     <>
       <div aria-hidden onClick={onClose} className="fixed inset-0 z-30 bg-ink/60" />
-      <aside aria-label="Casebook" data-testid="casebook" className="ink-wipe fixed inset-y-0 right-0 z-40 flex w-full max-w-[560px] flex-col border-l-[4px] border-ink bg-ink text-bone">
+      <aside aria-label="Casebook" data-testid="casebook" className="paper-open fixed inset-y-0 right-0 z-40 flex w-full max-w-[560px] flex-col border-l-[4px] border-ink bg-ink text-bone">
         <div className="flex items-center justify-between px-5 pt-5">
           <h2 className="display text-[40px]">Casebook</h2>
           <button type="button" onClick={onClose} aria-label="Close casebook" className="grid h-10 w-10 place-items-center border-2 border-bone hover:bg-blood">
@@ -31,7 +31,7 @@ export function Casebook({ view, open, tab, onClose, onTab }: { view: PublicView
               role="tab"
               aria-selected={t.id === tab}
               onClick={() => onTab(t.id)}
-              className={`flex-1 border-2 border-b-0 px-2 py-2 font-display text-[13px] uppercase transition-colors ${t.id === tab ? 'border-bone bg-bone text-ink' : 'border-bone/40 text-bone/70 hover:text-bone'}`}
+              className={`press flex-1 border-2 border-b-0 px-2 py-2 font-display text-[13px] uppercase transition-colors ${t.id === tab ? 'border-bone bg-bone text-ink' : 'border-bone/40 text-bone/70 hover:text-bone'}`}
             >
               {t.label} <span className={t.id === tab ? 'text-blood' : ''}>{t.count}</span>
             </button>
@@ -53,7 +53,7 @@ function Evidence({ view }: { view: PublicView }) {
     <div>
       <ul className="grid grid-cols-2 gap-5">
         {view.clues.map((c, i) => (
-          <li key={c.id} className={`relative border-[3px] border-ink bg-bone p-2 shadow-[4px_4px_0_#0b0b0c] ${TILT[i % TILT.length]}`}>
+          <li key={c.id} style={{ animationDelay: `${120 + i * 70}ms` }} className={`snap-in relative border-[3px] border-ink bg-bone p-2 shadow-[4px_4px_0_#0b0b0c] ${TILT[i % TILT.length]}`}>
             <span className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-ink bg-blood" />
             {c.asset ? <img src={c.asset} alt="" className="aspect-video w-full object-cover grayscale-[30%]" /> : <div className="halftone grid aspect-video w-full place-items-center bg-bone-2"><span className="font-display text-[28px] text-blood">?</span></div>}
             <p className="mt-1.5 font-display text-[14px] uppercase leading-tight">{c.name}</p>
