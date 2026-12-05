@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
 const DATA = path.join(ROOT, 'data');
 const STORE = path.join(DATA, 'sessions.json');
-const PORT = Number(process.env.PORT || 8787);
+const PORT = Number(process.env.API_PORT || 8787);
 const scenario = theLastGuest;
 
 /* --- Session store: in memory, persisted to disk so a server restart doesn't lose games. --- */

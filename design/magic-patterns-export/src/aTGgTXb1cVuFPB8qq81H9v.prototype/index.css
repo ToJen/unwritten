@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=Inter:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0a09;
+  --color-ink-2: #141210;
+  --color-ink-3: #1c1916;
+  --color-ivory: #ece4d4;
+  --color-ivory-dim: #b5ad9e;
+  --color-ivory-faint: #7d776c;
+  --color-amber: #c8954a;
+  --color-amber-dim: #8a6835;
+  --color-burgundy: #6e1f24;
+  --color-burgundy-bright: #a8434a;
+  --color-hair: rgba(236, 228, 212, 0.12);
+  --color-hair-strong: rgba(236, 228, 212, 0.24);
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sc: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-film: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html, body, #root {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+.label-sc {
+  font-family: var(--font-sc);
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  font-weight: 600;
+}
+
+@keyframes writing-line {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+.animate-writing {
+  animation: writing-line 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-writing { animation: none; transform: none; opacity: 0.6; }
+}

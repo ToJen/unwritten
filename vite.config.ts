@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  server: { port: Number(process.env.PORT) || 5180, strictPort: true, proxy: { '/api': 'http://localhost:8787' } },
 })
