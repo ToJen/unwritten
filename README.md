@@ -1,32 +1,92 @@
-# React + TypeScript + Vite
+# UNWRITTEN — *The Last Guest*
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Every choice creates a new reality.**
 
-Currently, two official plugins are available:
+Unwritten is a cinematic, turn-based mystery in which an AI game master adjudicates whatever the player tries — including
+actions no developer wrote a branch for — while a deterministic game engine keeps the world consistent. You have five turns
+to find out what happened to your friend Nora at the storm-bound Vesper Hotel, before the evidence leaves at dawn.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It is a game, not a chatbot: objectives, locked doors, character trust, clues that unlock other clues, a timed consequence
+(alert the courier and he goes for the ledger), multiple endings and real failure.
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env      # add ANTHROPIC_API_KEY for the live game master (optional)
+npm run dev               # API on :8787, web on http://localhost:5180
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `npm test` — engine/validation tests (vitest)
+- `npm run build && npm start` — production build served by the API server on :8787
+- Add `?inspector` to the URL (or press `` ` `` / the terminal icon) for the game-master inspector.
+
+Without an API key the game is fully playable on the deterministic fallback game master (clearly labelled as such).
+
+## Architecture
+
+```
+src/                     React + TypeScript + Tailwind client (no hidden story data)
+  screens/               Title, Game, Ending — adapted from the Magic Patterns export
+  components/            Casebook drawer, Inspector, Grain, Wordmark, WritingLoader
+  hooks/useGame.ts       session lifecycle, duplicate-submit guard, localStorage resume
+  game/schemas.ts        Zod contract for game-master decisions (shared)
+server/
+  index.ts               Express API; sessions persisted to data/sessions.json
+  game-master.ts         provider selection, timeout, schema validation, 1 corrective retry, fallback
+  engine/engine.ts       authoritative rules: validates & applies every proposed state change
+  scenarios/             The Last Guest — hidden truth lives here, server-side only
+  providers/llm.ts       Claude (Anthropic API or Vertex AI), structured JSON output
+  providers/adaption.ts  adapter for an Adaption-trained model (disabled until an endpoint is verified)
+  providers/fallback.ts  deterministic rules-based game master
+training/                dataset prompt, seed examples, held-out eval, eval runner, results
+public/assets/           Weave-generated imagery (see docs/sponsor-usage.md)
+design/                  raw Magic Patterns export, kept for provenance
+```
+
+**The model never mutates state.** It proposes a structured decision (`action_assessment`, `decision_type`, `narrative`,
+`state_delta`, `next_actions`, `visual`, `ending_candidate`). The engine then checks every part: locations exist, are known
+and unlocked; clues are discoverable *here* and their prerequisites are met; items have a legitimate source; facts are only
+revealed when their requirement holds; trust deltas are clamped to ±20; invalid actions grant nothing but still cost a turn;
+endings are computed from conditions, never taken from the model. Serious rejections trigger one corrective retry with the
+engine's feedback; failures, timeouts or bad JSON fall back to the deterministic provider.
+
+### Providers
+
+| Provider | Status |
+|---|---|
+| `llm` — Claude `claude-opus-5-5` (effort `low`) via `ANTHROPIC_API_KEY` or Vertex | Working; default when configured |
+| `adaption` — fine-tuned game master | Adapter written; **not active** (see training status) |
+| `fallback` — deterministic rules | Always available; recognises a fixed set of intents |
+
+### Environment
+
+See `.env.example`. Keys are only read by the server; nothing is exposed to the browser bundle.
+
+## Evaluation (measured)
+
+Held-out set: `training/evaluation.jsonl` (24 cases, not used for training). Run with
+`npx tsx --env-file-if-exists=.env training/run-eval.ts <provider>`.
+
+| Provider | Schema-valid | Expectations passed | Proposals needing no engine correction | Median latency |
+|---|---|---|---|---|
+| Claude `claude-opus-5-5`, prompted | 24/24 | 24/24 | 22/24 | 5.5 s (p90 6.7 s) |
+| Deterministic fallback | 24/24 | 23/24 | 24/24 | <1 ms |
+
+Caveat: the fallback's rules and the eval cases were written by the same person, so its score is not an independent
+measure; it shows coverage of the scripted intents, not generalisation. The Adaption fine-tune has not been evaluated
+(not trained yet — see below).
+
+## Sponsors
+
+See [docs/sponsor-usage.md](docs/sponsor-usage.md) for exactly what each platform produced. In short: **Figma Weave**
+generated all 17 images in the game; **Magic Patterns** generated the interface, exported as React and adapted here;
+**Adaption** generated the 1,000-row game-master training dataset (AutoScientist training pending).
+
+## Known limitations
+
+- One scenario. The engine and the prompt are scenario-agnostic, but only *The Last Guest* is authored.
+- The fallback game master recognises keywords, not language; unusual actions get a generic "minutes lost" outcome.
+- Sessions live in a local JSON file — fine for a demo, not for multiple servers.
+- No runtime image generation: the visual resolver picks from local Weave assets by location, clue and character.
+- No opening video: Weave's video models are locked on the free plan; the title screen uses CSS rain/lightning over a Weave still.
