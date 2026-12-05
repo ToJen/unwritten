@@ -37,6 +37,10 @@
 - **Status at submission:** see the "Actual model status" section of `docs/demo.md` (kept current there).
 - AutoScientist requires completed ("adapted") data before a run can be configured; per the docs, SFT needs ≥1,000 effective
   rows, which this dataset was sized to meet.
+- **AutoScientist setup walked through (not launched):** Instruction Tuning → Tiny AutoScientist (<10B) → columns
+  `Enhanced prompt` / `Enhanced completion` → recipe proposed by Adaption: `Qwen/Qwen3.5-4B`, LoRA r=16 / alpha=32, 1 epoch,
+  lr 5e-5 cosine, SFT, `train_on_inputs: false`. It was **not launched**: the dataset still had 0 completed rows (~75 min
+  after launch), and the only way past the 1,000-row minimum was buying extra augmentation rows, which no one had approved.
 - `server/providers/adaption.ts` is written against the documented Responses-style API but is **disabled** until a real endpoint
   is verified. The game never claims to run on a fine-tuned model.
 - Held-out eval (`training/evaluation.jsonl`) and runner are ready to compare the fine-tune against the prompted Claude baseline.
