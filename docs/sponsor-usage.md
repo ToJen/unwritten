@@ -37,10 +37,12 @@
 - **Status at submission:** see the "Actual model status" section of `docs/demo.md` (kept current there).
 - AutoScientist requires completed ("adapted") data before a run can be configured; per the docs, SFT needs ≥1,000 effective
   rows, which this dataset was sized to meet.
-- **AutoScientist setup walked through (not launched):** Instruction Tuning → Tiny AutoScientist (<10B) → columns
-  `Enhanced prompt` / `Enhanced completion` → recipe proposed by Adaption: `Qwen/Qwen3.5-4B`, LoRA r=16 / alpha=32, 1 epoch,
-  lr 5e-5 cosine, SFT, `train_on_inputs: false`. It was **not launched**: the dataset still had 0 completed rows (~75 min
-  after launch), and the only way past the 1,000-row minimum was buying extra augmentation rows, which no one had approved.
+- **AutoScientist launch attempted, refused by the platform:** Instruction Tuning → Tiny AutoScientist (<10B) → columns
+  `Enhanced prompt` / `Enhanced completion` → +1,000 same-domain augmentation rows → Adaption's recipe: `Qwen/Qwen3.5-4B`,
+  LoRA r=16 / alpha=32, 1 epoch, lr 5e-5 cosine, SFT, `train_on_inputs: false`. Quote: 10 credits (augmentation; training
+  free via the account's AutoScientist voucher). On Launch, Adaption returned **"Training launch failed — this dataset is still
+  being generated and evaluated"**. No credits were charged (balance 900 = 1,000 − 100 for the dataset). Training can only
+  start once `rpg_gm_decision_engine` finishes generating.
 - `server/providers/adaption.ts` is written against the documented Responses-style API but is **disabled** until a real endpoint
   is verified. The game never claims to run on a fine-tuned model.
 - Held-out eval (`training/evaluation.jsonl`) and runner are ready to compare the fine-tune against the prompted Claude baseline.
