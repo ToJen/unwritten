@@ -9,12 +9,12 @@ the game master's specialised intelligence, and a game engine makes sure every d
 ## Live steps
 1. `npm run dev`, open http://localhost:5180 (desktop, full screen). Title screen: rain, lightning, Weave exterior.
 2. **Begin.** Read the opening: the receptionist says no one checked in; Nora's coat hangs behind the desk; clock at 11:47.
-3. **Wow moment: ask the room for an action nobody wrote.** Good ones (all verified against the live model):
+3. **Wow moment: ask the room for an action nobody wrote.** Good ones (the first three were verified against the live model during build):
    - *"Compare the coat on the hook with the photo of Nora on my phone, then check the pockets."* → finds the Room 204 key.
    - *"Ask Evelyn why the clock stopped at 11:47, and watch her hands while she answers."* → clock clue; Evelyn keeps touching a
      drawer. (Her hidden secret is the torn register page in that drawer: the model hints without revealing it.)
    - *"Cast a spell to reveal where Nora is hiding."* → **impossible**, costs a turn. The world keeps its rules.
-   - *"Tell Marcus I know he works for Julian Graves."* → risky: Marcus is alerted, and the next turn he takes the ledger.
+   - *"Tell Marcus I know he works for Julian Graves."* → risky: if the game master marks Marcus as alerted, he goes for the ledger the following turn.
 4. Open the **Casebook**: clues with Weave close-ups, "what you know" facts, places (locked/unlocked), trust bars, history.
 5. Press `` ` `` for the **inspector**: provider, latency, what the engine applied, and anything it *rejected*.
 6. Optional: tick **simulate model failure**, pick a choice → the deterministic fallback answers instantly, labelled as such.
@@ -38,7 +38,7 @@ friend → 4. Go down to the archive with Arthur and find ledger 1987-B → 5. F
 
 ## Actual model status (keep honest)
 - Live game master in the app: **Claude `claude-opus-5-5`, prompted** (structured JSON output, effort low).
-- Adaption: the dataset `rpg_gm_decision_engine` was generating at the time of writing; AutoScientist training had **not** been
+- Adaption: the dataset `rpg_gm_decision_engine` (invent id `f4975b3c-cdff-4015-952c-ed848b12f9a4`) was still generating ~50 min after launch; AutoScientist training had **not** been
   launched (the platform requires completed data first). **No fine-tuned model is used in the game.**
 
 ## Actual asset status
