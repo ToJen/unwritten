@@ -2,6 +2,17 @@
 
 **Every choice creates a new reality.**
 
+### ▶ Demo video (2:33, with sound)
+
+[![Watch the demo: a full playthrough of The Last Guest](docs/demo/poster.jpg)](docs/demo/unwritten-demo.mp4)
+
+**[Watch the demo video (MP4, 2:33)](docs/demo/unwritten-demo.mp4)**: a real, unedited playthrough with the live Claude game master. It shows a typed free-form move finding evidence, an impossible move being refused, the casebook, trust changes, finding Nora, and the *Partial Truth* ending, with the game's own sound and narration.
+
+| | |
+|---|---|
+| ![Gameplay: evidence found](docs/screenshots/2-gameplay-evidence.jpg) | ![Title screen](docs/screenshots/1-title.jpg) |
+| ![Casebook](docs/screenshots/4-casebook.jpg) | ![Ending: Truth Revealed](docs/screenshots/5-ending-truth.jpg) |
+
 Unwritten is a cinematic, turn-based mystery in which an AI game master adjudicates whatever the player tries — including
 actions no developer wrote a branch for — while a deterministic game engine keeps the world consistent. You have five turns
 to find out what happened to your friend Nora at the storm-bound Vesper Hotel, before the evidence leaves at dawn.
