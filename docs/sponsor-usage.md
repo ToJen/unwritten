@@ -43,12 +43,16 @@ How it was used, honestly:
 - **Status at submission:** see the "Actual model status" section of `docs/demo.md` (kept current there).
 - AutoScientist requires completed ("adapted") data before a run can be configured; per the docs, SFT needs ≥1,000 effective
   rows, which this dataset was sized to meet.
-- **AutoScientist launch attempted, refused by the platform:** Instruction Tuning → Tiny AutoScientist (<10B) → columns
-  `Enhanced prompt` / `Enhanced completion` → +1,000 same-domain augmentation rows → Adaption's recipe: `Qwen/Qwen3.5-4B`,
-  LoRA r=16 / alpha=32, 1 epoch, lr 5e-5 cosine, SFT, `train_on_inputs: false`. Quote: 10 credits (augmentation; training
-  free via the account's AutoScientist voucher). On Launch, Adaption returned **"Training launch failed — this dataset is still
-  being generated and evaluated"**. No credits were charged (balance 900 = 1,000 − 100 for the dataset). Training can only
-  start once `rpg_gm_decision_engine` finishes generating.
+- **Dataset finished:** `rpg_gm_decision_engine` (id `f4975b3c-cdff-4015-952c-ed848b12f9a4`) — 1,000 rows, avg prompt
+  176 words / completion 208 words, domains Games 64% / Role-play 36%, many original settings (e.g. 1920s New England
+  supernatural mystery, prehistoric adventure). Adaptive Data status: **Success**.
+- **AutoScientist launched (2026-12-05 ~13:45):** Instruction Tuning → Tiny AutoScientist (<10B) → columns
+  `Enhanced prompt` / `Enhanced completion` → +1,000 same-domain augmentation rows, 0 other-domain rows (Adaption's
+  default had been 9,500 + 9,500; reduced to the approved amount). Recipe proposed by Adaption: `Qwen/Qwen3.5-4B`, LoRA
+  r=32 / alpha=64, 3 epochs, lr 1e-5 cosine, warmup 0.05, weight decay 0.01, SFT, `train_on_inputs: false`, 5 evals,
+  1× H100 for training and eval. **Credits charged: 10** (augmentation; training free under the account's AutoScientist
+  voucher). Balance 1,000 → 900 (dataset) → 890. Status at time of writing: **Running**. The UI shows no run id; it is the
+  only AutoScientist run on this dataset. An earlier launch attempt (before the data finished) was refused and not charged.
 - `server/providers/adaption.ts` is written against the documented Responses-style API but is **disabled** until a real endpoint
   is verified. The game never claims to run on a fine-tuned model.
 - Held-out eval (`training/evaluation.jsonl`) and runner are ready to compare the fine-tune against the prompted Claude baseline.

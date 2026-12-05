@@ -39,9 +39,9 @@ friend → 4. Go down to the archive with Arthur and find ledger 1987-B → 5. F
 
 ## Actual model status (keep honest)
 - Live game master in the app: **Claude `claude-opus-5-5`, prompted** (structured JSON output, effort low).
-- Adaption: the dataset `rpg_gm_decision_engine` (invent id `f4975b3c-cdff-4015-952c-ed848b12f9a4`) was still generating ~50 min after launch; AutoScientist training had **not** been
-  launched: the dataset had 0 completed rows ~75 min in, below the 1,000-row SFT minimum. A launch with +1,000 augmentation
-  rows (Qwen3.5-4B, LoRA, quoted at 10 credits) was refused by Adaption until the dataset finishes; nothing was charged. **No fine-tuned model is used in the game.**
+- Adaption: dataset `rpg_gm_decision_engine` finished (1,000 rows). An AutoScientist fine-tune of **Qwen3.5-4B (LoRA)**
+  was launched ~13:45 on 2026-12-05 (10 credits) and is **training**. **No fine-tuned model is used in the game yet**:
+  the live game master is Claude. Once training finishes, the 24-case held-out eval can compare it with the prompted baseline.
 
 ## Actual asset status
 - 18 Weave images in use (graphic-novel style, generated against one key-art reference). No Weave video (paid feature on this account). No runtime image generation.
