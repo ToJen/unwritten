@@ -48,7 +48,7 @@ server/
   engine/engine.ts       authoritative rules: validates & applies every proposed state change
   scenarios/             The Last Guest — hidden truth lives here, server-side only
   providers/llm.ts       Claude (Anthropic API or Vertex AI), structured JSON output
-  providers/adaption.ts  adapter for an Adaption-trained model (disabled until an endpoint is verified)
+  providers/adaption.ts  Adaption-trained Qwen3.5-4B, served locally (MLX); prompt in the exact training format
   providers/fallback.ts  deterministic rules-based game master
 training/                dataset prompt, seed examples, held-out eval, eval runner, results
 public/assets/           Weave-generated imagery (see docs/sponsor-usage.md)
@@ -67,7 +67,7 @@ engine's feedback; failures, timeouts or bad JSON fall back to the deterministic
 | Provider | Status |
 |---|---|
 | `llm` — Claude `claude-opus-5-5` (effort `low`) via `ANTHROPIC_API_KEY` or Vertex | Working; default when configured |
-| `adaption` — fine-tuned game master | Adapter written; **not active** (see training status) |
+| `adaption` — Adaption fine-tune of Qwen3.5-4B (LoRA), served locally | Working, opt-in via `ADAPTION_LOCAL_URL` ([docs/adaption-model.md](docs/adaption-model.md)) |
 | `fallback` — deterministic rules | Always available; recognises a fixed set of intents |
 
 ### Environment
@@ -82,11 +82,14 @@ Held-out set: `training/evaluation.jsonl` (24 cases, not used for training). Run
 | Provider | Schema-valid | Expectations passed | Proposals needing no engine correction | Median latency |
 |---|---|---|---|---|
 | Claude `claude-opus-5-5`, prompted | 24/24 | 24/24 | 22/24 | 5.5 s (p90 6.7 s) |
+| **Adaption fine-tune**, Qwen3.5-4B LoRA, local 4-bit | 24/24 | 20/24 | 19/24 | 15.6 s (M1 Pro) |
+| Qwen3.5-4B untrained base, same prompt | 0/24 | 0/24 | 0/24 | 18.6 s (M1 Pro) |
 | Deterministic fallback | 24/24 | 23/24 | 24/24 | <1 ms |
 
 Caveat: the fallback's rules and the eval cases were written by the same person, so its score is not an independent
-measure; it shows coverage of the scripted intents, not generalisation. The Adaption fine-tune has not been evaluated
-(not trained yet — see below).
+measure; it shows coverage of the scripted intents, not generalisation. The fine-tune turned a base model that answers in
+prose (0/24) into one that always emits a valid game-master decision (24/24) and never broke a rule; its 4 misses were
+discoveries it withheld. Details and caveats: [docs/adaption-model.md](docs/adaption-model.md).
 
 ## Sound
 
@@ -99,7 +102,7 @@ character voices via local browser speech, and narration pre-rendered locally wi
 See [docs/sponsor-usage.md](docs/sponsor-usage.md) for exactly what each platform produced. In short: **Figma Weave**
 generated every image in the game (graphic-novel style, one shared key-art reference); **Magic Patterns** explored three visual
 directions and set the comic-panel system the UI is built on;
-**Adaption** generated the 1,000-row game-master training dataset (AutoScientist training pending).
+**Adaption** generated the 1,000-row game-master training dataset and fine-tuned Qwen3.5-4B on it with AutoScientist; the fine-tune runs locally as an offline game master (won the Adaption sponsor prize).
 
 ## Known limitations
 

@@ -44,7 +44,7 @@ export function buildTrainedPrompt({ scenario: sc, state: s, action }: GMInput):
     discovered_clues: s.discoveredClues,
     undiscovered_clues: sc.clues
       .filter((c) => !s.discoveredClues.includes(c.id))
-      .map((c) => ({ id: c.id, prerequisites: [`at one of ${c.locations.join('/')}`, ...reqText(c.requires)], description: `${c.name}: ${c.trigger}`, prerequisites_met: checkReq(c.requires, s) })),
+      .map((c) => ({ id: c.id, prerequisites: [`at one of ${c.locations.join('/')}`, ...reqText(c.requires)], description: `${c.name}: ${c.trigger}` })),
     previous_actions: s.history.map((h) => h.action),
     current_location: s.location,
     turn: s.turn + 1,

@@ -39,9 +39,9 @@ friend → 4. Go down to the archive with Arthur and find ledger 1987-B → 5. F
 
 ## Actual model status (keep honest)
 - Live game master in the app: **Claude `claude-opus-5-5`, prompted** (structured JSON output, effort low).
-- Adaption: dataset `rpg_gm_decision_engine` finished (1,000 rows). An AutoScientist fine-tune of **Qwen3.5-4B (LoRA)**
-  was launched ~13:45 on 2026-12-05 (10 credits) and is **training**. **No fine-tuned model is used in the game yet**:
-  the live game master is Claude. Once training finishes, the 24-case held-out eval can compare it with the prompted baseline.
+- Adaption: the AutoScientist fine-tune of **Qwen3.5-4B (LoRA)** finished and runs locally as an opt-in game master
+  (`ADAPTION_LOCAL_URL`). Held-out: 24/24 valid decisions, 20/24 cases passed (untrained base 0/24). Claude stays the
+  default for live demos because it is faster (~5 s vs ~15 s per turn) and scored 24/24. See `docs/adaption-model.md`.
 
 ## Actual asset status
 - 18 Weave images in use (graphic-novel style, generated against one key-art reference). No Weave video (paid feature on this account). No runtime image generation.

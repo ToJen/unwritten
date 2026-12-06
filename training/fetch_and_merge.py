@@ -23,8 +23,13 @@ if not os.path.exists(tgz):
     print("downloaded", os.path.getsize(tgz), "bytes")
 
 if not os.path.exists(adapter_dir):
-    with tarfile.open(tgz) as t:
-        t.extractall(adapter_dir)
+    # Adaption's "best-checkpoint.tgz" is actually a Zstandard-compressed tar; let bsdtar/GNU tar detect it.
+    os.makedirs(adapter_dir)
+    try:
+        with tarfile.open(tgz) as t:
+            t.extractall(adapter_dir)
+    except tarfile.ReadError:
+        subprocess.run(["tar", "-xf", tgz, "-C", adapter_dir], check=True)
 cfg = glob.glob(os.path.join(adapter_dir, "**", "adapter_config.json"), recursive=True)
 if not cfg:
     sys.exit("No adapter_config.json in checkpoint: " + str(os.listdir(adapter_dir)))
@@ -32,14 +37,9 @@ adir = os.path.dirname(cfg[0])
 print("adapter:", adir, json.load(open(cfg[0])).get("base_model_name_or_path"))
 
 if not os.path.exists(merged_dir):
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    from peft import PeftModel
-    base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-4B", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
-    model = PeftModel.from_pretrained(base, adir).merge_and_unload()
-    model.save_pretrained(merged_dir, safe_serialization=True)
-    tok_src = adir if os.path.exists(os.path.join(adir, "tokenizer.json")) else "Qwen/Qwen3.5-4B"
-    AutoTokenizer.from_pretrained(tok_src).save_pretrained(merged_dir)
+    # NOTE: PEFT's merge_and_unload onto AutoModelForCausalLM silently applies nothing here, because the adapter
+    # targets the multimodal names (model.language_model.layers.*). manual_merge.py patches the base shards directly.
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "manual_merge.py"), adir, merged_dir], check=True)
     print("merged ->", merged_dir)
 
 if not os.path.exists(mlx_dir):

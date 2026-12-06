@@ -53,6 +53,8 @@ How it was used, honestly:
   1× H100 for training and eval. **Credits charged: 10** (augmentation; training free under the account's AutoScientist
   voucher). Balance 1,000 → 900 (dataset) → 890. Status at time of writing: **Running**. The UI shows no run id; it is the
   only AutoScientist run on this dataset. An earlier launch attempt (before the data finished) was refused and not charged.
-- `server/providers/adaption.ts` is written against the documented Responses-style API but is **disabled** until a real endpoint
-  is verified. The game never claims to run on a fine-tuned model.
-- Held-out eval (`training/evaluation.jsonl`) and runner are ready to compare the fine-tune against the prompted Claude baseline.
+- **Training finished** (2 of 3 iterations, Adaption win rate 0.514): Qwen3.5-4B LoRA r=32, 4 epochs, lr 1e-4.
+- **Integrated:** checkpoint downloaded via the SDK, merged into Qwen3.5-4B, converted to 4-bit MLX and served locally;
+  `server/providers/adaption.ts` prompts it in the exact training format.
+- **Measured on the 24-case held-out set:** fine-tune 24/24 valid decisions and 20/24 cases passed; the untrained base on
+  the same prompt 0/24; prompted Claude 24/24. Full write-up: `docs/adaption-model.md`.

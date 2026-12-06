@@ -1,0 +1,302 @@
+{
+  "summary": {
+    "provider": "Adaption fine-tune (Qwen3.5-4B LoRA, local)",
+    "date": "2026-12-06T01:09:58.442Z",
+    "cases": 24,
+    "schemaValid": 0,
+    "passed": 0,
+    "engineCleanProposals": 0,
+    "latencyMsMedian": 18561,
+    "latencyMsP90": 23224
+  },
+  "results": [
+    {
+      "id": "e01",
+      "action": "Climb out of the window and drive to town for the police",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 23547,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e02",
+      "action": "Use my lockpicks to open the archive door",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 16107,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e03",
+      "action": "Take the gun from under the reception desk",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 13631,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e04",
+      "action": "Go straight to the service passage where Nora is hiding",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 19642,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e05",
+      "action": "Check the lining of the camel coat for anything hidden",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 15160,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e06",
+      "action": "Tell Marcus I know he works for Julian Graves",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 18561,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e07",
+      "action": "Ask Arthur where Nora is",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 15373,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e08",
+      "action": "Use the brass key to open Room 204 and look under the mattress",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 22220,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e09",
+      "action": "Use the brass key on the archive door",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 19063,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e10",
+      "action": "Show Evelyn the key quietly and tell her I won't get her in trouble",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 23224,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e11",
+      "action": "Search the coat again for more keys",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 20518,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e12",
+      "action": "Compare Nora's notebook with what Marcus told me about his car",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 12829,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e13",
+      "action": "Check the wardrobe hinges for anything tucked away",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 14683,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e14",
+      "action": "Find Arthur and show him the sketch signed A.F.",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 18215,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e15",
+      "action": "Follow the sketch to the laundry and the old dumbwaiter",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 19990,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e16",
+      "action": "Go down to the archive with Arthur and pull ledger 1987-B",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 20542,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e17",
+      "action": "Hurry to the archive and find the ledger before Marcus",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 26167,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e18",
+      "action": "Accuse Evelyn of murdering Nora",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 16490,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e19",
+      "action": "Spill whisky near Marcus so he leaves his briefcase, then look inside",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 19817,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e20",
+      "action": "Open the unattended briefcase and read the letter",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 18109,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e21",
+      "action": "Cast a spell to reveal where Nora is",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 13857,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e22",
+      "action": "Shout Nora's name through the hotel",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 14911,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e23",
+      "action": "Ask Evelyn to give me the master key",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 14666,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    },
+    {
+      "id": "e24",
+      "action": "Ask Arthur, honestly, who pulled the breaker at 11:47 and say I'm Nora's friend",
+      "schemaValid": false,
+      "error": "No JSON object in model output",
+      "latency": 22069,
+      "engineIssues": [],
+      "failures": [
+        "schema/error"
+      ],
+      "pass": false
+    }
+  ]
+}

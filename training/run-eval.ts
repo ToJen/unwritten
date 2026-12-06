@@ -93,4 +93,4 @@ const summary = {
 };
 console.log(summary);
 fs.mkdirSync('training/results', { recursive: true });
-fs.writeFileSync(`training/results/eval-${which}.json`, JSON.stringify({ summary, results }, null, 2));
+fs.writeFileSync(`training/results/eval-${process.env.EVAL_TAG || which}.json`, JSON.stringify({ summary, results }, null, 2));
