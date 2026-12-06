@@ -90,6 +90,7 @@ Caveat: the fallback's rules and the eval cases were written by the same person,
 measure; it shows coverage of the scripted intents, not generalisation. The fine-tune turned a base model that answers in
 prose (0/24) into one that always emits a valid game-master decision (24/24) and never broke a rule; its 4 misses were
 discoveries it withheld. Details and caveats: [docs/adaption-model.md](docs/adaption-model.md).
+The full story of training it (gotchas, mistakes, costs, timings): [docs/adaption-lessons-learned.md](docs/adaption-lessons-learned.md).
 
 ## Sound
 

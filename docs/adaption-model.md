@@ -1,5 +1,7 @@
 # The Adaption-trained game master: what was trained, how it runs, how it scored
 
+> Process, gotchas and mistakes: see [adaption-lessons-learned.md](adaption-lessons-learned.md).
+
 ## Training (Adaption AutoScientist)
 - **Run:** `fc89348c-ae11-4c96-a956-4b1eedcbf9ea` on dataset `rpg_gm_decision_engine` (`f4975b3c-cdff-4015-952c-ed848b12f9a4`).
   1,000 Adaption-invented rows + 1,000 same-domain augmentation rows. 10 credits; training free under the account's voucher.
